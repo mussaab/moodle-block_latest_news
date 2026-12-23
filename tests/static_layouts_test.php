@@ -54,4 +54,21 @@ final class static_layouts_test extends \advanced_testcase {
         $tiles = static_layouts::extend(['items' => $items], 'hero-left')['feat'];
         $this->assertSame(['h', 'a', 'b', 'c'], array_column($tiles, 'slot'));
     }
+
+    /**
+     * The views with a maximum show exactly that many of twelve items.
+     */
+    public function test_maximum_items(): void {
+        $slots = [
+            'mosaic' => ['mosaic_big', 'mosaic_side', 'mosaic_small'],
+            'lead-list' => ['lead', 'rest'],
+            'spotlight' => ['spot'],
+        ];
+        foreach (static_layouts::MAX_ITEMS as $layout => $maximum) {
+            $items = array_map(fn($i) => (object)['title' => $i], range(1, 12));
+            $context = static_layouts::extend(['items' => $items], $layout);
+            $shown = array_sum(array_map(fn($slot) => count($context[$slot]), $slots[$layout] ?? ['feat']));
+            $this->assertSame($maximum, $shown, $layout);
+        }
+    }
 }

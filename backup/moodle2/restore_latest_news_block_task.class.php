@@ -98,7 +98,8 @@ class restore_latest_news_block_task extends restore_block_task {
         $courses = array_map('intval', is_array($courses) ? $courses : explode(',', (string)$courses));
         $config->courses = in_array((int)$this->get_old_courseid(), $courses, true) ? [(int)$this->get_courseid()] : [];
         $config->categories = [];
-        $config->blog_tag = '';
+        // Without a tag the block would show every blog post, so it shows none until somebody chooses again.
+        $config->blog_tag = empty($config->blog_tag) ? '' : \block_latest_news\blog_posts_helper::TAG_LOST;
         $DB->set_field('block_instances', 'configdata', base64_encode(serialize($config)), ['id' => $blockid]);
     }
 }

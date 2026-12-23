@@ -44,7 +44,8 @@ define(['theme_boost/bootstrap/carousel'], function(CarouselModule) {
      *
      * @param {HTMLElement} moving The moving element.
      * @param {HTMLElement} controls The .news-controls element.
-     * @param {Object} handlers play and pause functions, optionally previous and next.
+     * @param {Object} handlers play and pause functions, optionally previous and next. With stepPauses, the
+     *     previous and next buttons also stop the movement.
      */
     function bind(moving, controls, handlers) {
         var toggle = controls.querySelector('[data-action="toggle"]');
@@ -72,7 +73,13 @@ define(['theme_boost/bootstrap/carousel'], function(CarouselModule) {
             var button = controls.querySelector('[data-action="' + action + '"]');
             button.hidden = !handlers[action];
             if (handlers[action]) {
-                button.addEventListener('click', handlers[action]);
+                button.addEventListener('click', function() {
+                    if (handlers.stepPauses) {
+                        wantsMotion = false;
+                        apply();
+                    }
+                    handlers[action]();
+                });
             }
         });
         moving.addEventListener('focusin', apply);
@@ -95,13 +102,44 @@ define(['theme_boost/bootstrap/carousel'], function(CarouselModule) {
         if (!bar) {
             return;
         }
+        var move = bar.querySelector('.news-tbar-move');
+        // Both the animation and the scroll position move the headlines towards the start of the line.
+        var direction = getComputedStyle(bar).direction === 'rtl' ? -1 : 1;
+
+        /**
+         * Scroll the stopped bar by most of its width.
+         *
+         * @param {number} steps 1 for forward, -1 for back.
+         */
+        function scroll(steps) {
+            bar.scrollBy({
+                left: steps * direction * bar.clientWidth * 0.8,
+                behavior: prefersReducedMotion() ? 'auto' : 'smooth'
+            });
+        }
+
         bind(bar, bar.parentNode.querySelector('.news-controls'), {
+            stepPauses: true,
             play: function() {
+                // Continue from where the reader scrolled to. The second half repeats the first.
+                var half = move.offsetWidth / 2;
+                var seconds = parseFloat(getComputedStyle(bar).getPropertyValue('--news-tbar-seconds'));
+                var progress = half ? (Math.abs(bar.scrollLeft) % half) / half : 0;
+                move.style.animationDelay = (-progress * seconds) + 's';
+                bar.scrollLeft = 0;
                 bar.classList.add('is-moving');
-                bar.classList.remove('is-paused');
             },
             pause: function() {
-                bar.classList.add('is-paused');
+                // Swap the animation for a scroll position, so that every headline can be reached by hand.
+                var offset = new DOMMatrixReadOnly(getComputedStyle(move).transform).m41;
+                bar.classList.remove('is-moving');
+                bar.scrollLeft -= offset;
+            },
+            previous: function() {
+                scroll(-1);
+            },
+            next: function() {
+                scroll(1);
             }
         });
     }
@@ -121,6 +159,10 @@ define(['theme_boost/bootstrap/carousel'], function(CarouselModule) {
         bind(element, element.parentNode.querySelector('.news-controls'), {
             play: function() {
                 timer = setInterval(function() {
+                    if (!element.isConnected) {
+                        clearInterval(timer);
+                        return;
+                    }
                     if (!document.hidden && !element.matches(':hover')) {
                         carousel.next();
                     }

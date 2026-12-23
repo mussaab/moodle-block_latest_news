@@ -56,7 +56,7 @@ class announcements_helper {
             return $items;
         }
 
-        if (!$forum = forum_get_course_forum($course->id, 'news')) {
+        if (!$forum = self::get_forum((int)$course->id)) {
             return $items;
         }
 
@@ -125,10 +125,14 @@ class announcements_helper {
             }
             $item->image = $image ?? item_helper::fallback_image();
 
+            // An edit changes the date above, as in the forum, but does not make an announcement new again.
+            $published = empty($CFG->forum_enabletimedposts)
+                ? $discussion->created : max($discussion->created, $discussion->timestart);
+
             item_helper::add_extras(
                 $item,
                 $options,
-                (int)$posttime,
+                (int)$published,
                 $post->message ?? null,
                 $post->messageformat ?? FORMAT_HTML,
                 $context,
@@ -143,15 +147,25 @@ class announcements_helper {
     }
 
     /**
+     * The announcements forum of a course. Unlike forum_get_course_forum(), this never creates a missing forum.
+     *
+     * @param int $courseid
+     * @return stdClass|null
+     */
+    private static function get_forum(int $courseid): ?stdClass {
+        global $DB;
+        $forums = $DB->get_records('forum', ['course' => $courseid, 'type' => 'news'], 'id ASC', '*', 0, 1);
+        return $forums ? reset($forums) : null;
+    }
+
+    /**
      * Page with all announcements of a course that has announcements to show.
      *
      * @param stdClass $course
      * @return string|null
      */
     public static function get_all_url(stdClass $course): ?string {
-        global $CFG;
-        require_once($CFG->dirroot . '/mod/forum/lib.php');
-        $forum = forum_get_course_forum($course->id, 'news');
+        $forum = self::get_forum((int)$course->id);
         return $forum ? (new moodle_url('/mod/forum/view.php', ['f' => $forum->id]))->out(false) : null;
     }
 }
