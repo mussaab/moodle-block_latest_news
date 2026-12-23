@@ -1,5 +1,9 @@
 # Changes
 
+## 1.0.0 (2026122302)
+
+* First stable release, tested on Moodle 5.0 and 5.1.
+
 ## 0.4.0 (2026122301)
 
 * Layouts adapt to the width of the block, so all of them fit in a sidebar.

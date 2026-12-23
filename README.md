@@ -19,7 +19,7 @@ The block stores no personal data and contacts no other servers.
 
 ## Requirements ##
 
-Moodle 5.0.
+Moodle 5.0 or 5.1.
 
 ## Using the block ##
 
