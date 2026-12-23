@@ -75,3 +75,30 @@ Feature: Latest News block
     And I should see "New" in the ".news-badge--new" "css_element"
     And I click on "View all" "link" in the "Latest News" "block"
     And I should see "First story" in the "region-main" "region"
+
+  @javascript
+  Scenario: A paused ticker still lets people reach every story
+    Given I am on the "Course 1" course page logged in as "teacher1"
+    And I turn editing mode on
+    And I configure the "Latest News" block
+    And I expand all fieldsets
+    And I press "Ticker (horizontal, continuous)"
+    And I press "Save changes"
+    When I click on "Next news item" "button" in the "Latest News" "block"
+    Then "Play moving news" "button" should exist in the "Latest News" "block"
+    And "Previous news item" "button" should be visible
+
+  @javascript
+  Scenario: A teacher searches for a course to show
+    Given I am on the "Course 1" course page logged in as "teacher1"
+    And I turn editing mode on
+    When I configure the "Latest News" block
+    And I expand all fieldsets
+    And I press "Thumbnail list (static)"
+    And I click on "Courses" "radio"
+    And I set the field "config_courses[]" to "Course 1"
+    And I press "Save changes"
+    Then I should see "Course 1" in the "Latest News" "block"
+    And I configure the "Latest News" block
+    And I expand all fieldsets
+    And I should see "Course 1" in the "#id_configcontentheader" "css_element"

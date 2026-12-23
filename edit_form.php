@@ -407,6 +407,9 @@ class block_latest_news_edit_form extends block_edit_form {
             $tagoptions[$tagid] = $tagname;
         }
         $savedtag = (int)($this->block->config->blog_tag ?? 0);
+        if ($savedtag === \block_latest_news\blog_posts_helper::TAG_LOST) {
+            $tagoptions[$savedtag] = get_string('blogtag_lost', 'block_latest_news');
+        }
         if ($savedtag > 0 && !isset($tagoptions[$savedtag])) {
             $tagoptions[$savedtag] = get_string('hiddentag', 'block_latest_news', $savedtag);
         }
@@ -437,19 +440,22 @@ class block_latest_news_edit_form extends block_edit_form {
         $mform->addHelpButton('config_courses_mode', 'coursesmode', 'block_latest_news');
         $mform->disabledIf('config_courses_mode', 'config_content_type', 'neq', 'courses');
 
-        $courseoptions = \block_latest_news\courses_helper::get_all_courses_for_select(
-            $this->selected_ids($this->block->config->courses ?? '')
-        );
-        $mform->addElement(
-            'autocomplete',
+        // Moodle's own course picker searches while typing, so the form does not have to list every course.
+        $coursepicker = $mform->addElement(
+            'course',
             'config_courses',
             get_string('selectcourses', 'block_latest_news'),
-            $courseoptions,
             [
                 'multiple' => true,
                 'noselectionstring' => get_string('selectcourses_placeholder', 'block_latest_news'),
             ]
         );
+        $hidden = \block_latest_news\courses_helper::get_hidden_selected_courses(
+            $this->selected_ids($this->block->config->courses ?? '')
+        );
+        foreach ($hidden as $id => $label) {
+            $coursepicker->addOption($label, $id);
+        }
         $mform->setType('config_courses', PARAM_SEQUENCE);
         $mform->setDefault('config_courses', '');
         $mform->addHelpButton('config_courses', 'selectcourses', 'block_latest_news');

@@ -37,7 +37,8 @@
 
 .news-icon {
     font-size: 1.2em;
-    animation: news-icon-pulse 1.5s infinite;
+    /* Stops within five seconds, because it cannot be paused. */
+    animation: news-icon-pulse 1.5s 3;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -66,6 +67,13 @@
     height: var(--slide-height);
     overflow: hidden;
     position: relative;
+}
+
+/* Until the script has started, and if it never does, the news can be scrolled sideways. */
+.news-ticker.swiper:not(.swiper-initialized),
+.news-thumbs.swiper:not(.swiper-initialized) {
+    overflow-x: auto;
+    scrollbar-width: thin;
 }
 
 /* Layouts with text beside or over the image grow with the font size, so large text is not clipped. */
@@ -1154,6 +1162,7 @@
 }
 
 .news-tbar {
+    --news-tbar-seconds: 40;
     overflow: hidden;
     background: var(--news-color-1);
     border-radius: 8px;
@@ -1165,12 +1174,12 @@
     min-width: 200%;
     padding: 10px 0;
 }
-/* The bar scrolls by hand until motion-controls has provided a pause button. */
+/* The bar scrolls by hand while it does not move. */
 .news-tbar:not(.is-moving) {
     overflow-x: auto;
 }
 .news-tbar.is-moving .news-tbar-move {
-    animation: news-tbar-scroll 40s linear infinite;
+    animation: news-tbar-scroll calc(var(--news-tbar-seconds) * 1s) linear infinite;
 }
 /* Two identical halves, each at least as wide as the bar, so the -50% loop point is seamless with few items. */
 .news-tbar-group {
@@ -1178,8 +1187,7 @@
     flex: 1 0 50%;
     justify-content: space-around;
 }
-.news-tbar.is-moving:hover .news-tbar-move,
-.news-tbar.is-paused .news-tbar-move {
+.news-tbar.is-moving:hover .news-tbar-move {
     animation-play-state: paused;
 }
 .news-static .news-tbar .news-tbar-item {

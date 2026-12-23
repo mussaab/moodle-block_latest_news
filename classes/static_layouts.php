@@ -48,6 +48,12 @@ class static_layouts {
         'card-row' => 6, 'portrait-row' => 6, 'ticker-bar' => 6, 'slider-headlines' => 5,
     ];
 
+    /** @var int[] Views that show at most this many items, whatever number was chosen. */
+    public const MAX_ITEMS = [
+        'mosaic' => 6, 'lead-list' => 5, 'spotlight' => 1,
+        'hero-left' => 4, 'hero-right' => 4, 'hero-center' => 4, 'hero-top' => 4, 'hero-bottom' => 4, 'grid-2x2' => 4,
+    ];
+
     /** @var int[] Default image heights in px for the static views. */
     public const DEFAULT_HEIGHTS = [
         'grid' => 160, 'overlay-grid' => 200, 'list' => 56, 'numbered' => 50, 'mosaic' => 200,

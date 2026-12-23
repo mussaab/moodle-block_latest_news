@@ -165,6 +165,9 @@ class block_latest_news extends block_base {
             'label' => !empty($this->config->display_label),
             'pinnedfirst' => !empty($this->config->pinned_first),
         ];
+        // Some views have room for fewer items than were asked for.
+        $numitems = min($numitems, static_layouts::MAX_ITEMS[$transition] ?? $numitems);
+        $viewall = !empty($this->config->view_all);
         $allurl = null;
         $announcements = [];
         if ($contenttype === 'announcements') {
@@ -175,10 +178,10 @@ class block_latest_news extends block_base {
                 (bool)$displayauthor,
                 $options
             );
-            $allurl = announcements_helper::get_all_url($course);
+            $allurl = $viewall && $announcements ? announcements_helper::get_all_url($course) : null;
         } else if ($contenttype === 'blogposts') {
             $blogtag = !empty($this->config->blog_tag) ? (int)$this->config->blog_tag : null;
-            $announcements = blog_posts_helper::get_blog_posts_data(
+            $announcements = $blogtag === blog_posts_helper::TAG_LOST ? [] : blog_posts_helper::get_blog_posts_data(
                 $numitems,
                 $course,
                 (bool)$displaydates,
@@ -219,7 +222,8 @@ class block_latest_news extends block_base {
         }
 
         if ($contenttype === 'blogposts') {
-            $noitemsmessage = get_string('noblogposts', 'block_latest_news');
+            $lost = $blogtag === blog_posts_helper::TAG_LOST && $this->page->user_is_editing();
+            $noitemsmessage = get_string($lost ? 'blogtag_lost' : 'noblogposts', 'block_latest_news');
         } else if ($contenttype === 'courses') {
             $noitemsmessage = get_string('nocourses', 'block_latest_news');
         } else {
@@ -253,7 +257,7 @@ class block_latest_news extends block_base {
             'is_textonly' => $layout === 'text-only',
             'items' => $announcements,
             'noitems' => empty($announcements),
-            'viewallurl' => !empty($this->config->view_all) && $announcements ? $allurl : null,
+            'viewallurl' => $viewall && $announcements ? $allurl : null,
         ];
         $contextdata = static_layouts::extend($contextdata, $transition, (int)($this->config->columns ?? 3));
         $this->content->text = $OUTPUT->render_from_template('block_latest_news/vertical_news_ticker', $contextdata);

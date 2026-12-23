@@ -182,7 +182,8 @@ define(['block_latest_news/motion-controls'], function(MotionControls) {
             }
         }
         Array.prototype.forEach.call(imgs, function(img) {
-            if (img.complete && img.naturalWidth > 0) {
+            // An image that failed is complete too, and sends no further event.
+            if (img.complete) {
                 done();
             } else {
                 img.addEventListener('load', done, {once: true});
@@ -201,19 +202,25 @@ define(['block_latest_news/motion-controls'], function(MotionControls) {
     function connectControls(el, swiper, controls) {
         var isTicker = (el.dataset.transition || '').indexOf('ticker-') === 0;
         var handlers = {
+            stepPauses: isTicker,
             play: function() {
-                if (isTicker && el.dataset.frozen === '1') {
-                    // Finish the interrupted slide before continuing.
-                    delete el.dataset.frozen;
-                    swiper.once('transitionEnd', function() {
-                        if (el.dataset.frozen !== '1') {
-                            swiper.autoplay.start();
-                        }
-                    });
-                    swiper.slideTo(swiper.activeIndex);
+                if (!isTicker || el.dataset.frozen !== '1') {
+                    swiper.autoplay.start();
                     return;
                 }
-                swiper.autoplay.start();
+                // Finish the interrupted slide before continuing.
+                delete el.dataset.frozen;
+                var start = function() {
+                    swiper.off('transitionEnd', start);
+                    if (el.dataset.frozen !== '1') {
+                        swiper.autoplay.start();
+                    }
+                };
+                swiper.on('transitionEnd', start);
+                if (!swiper.slideTo(swiper.activeIndex)) {
+                    // The slide is already in place, so there is no transition to wait for.
+                    start();
+                }
             },
             pause: function() {
                 swiper.autoplay.stop();
@@ -227,22 +234,22 @@ define(['block_latest_news/motion-controls'], function(MotionControls) {
                 }
             }
         };
-        if (!isTicker) {
-            handlers.previous = function() {
-                if (!swiper.params.loop && swiper.isBeginning) {
-                    swiper.slideTo(swiper.slides.length - 1);
-                } else {
-                    swiper.slidePrev();
-                }
-            };
-            handlers.next = function() {
-                if (!swiper.params.loop && swiper.isEnd) {
-                    swiper.slideTo(0);
-                } else {
-                    swiper.slideNext();
-                }
-            };
-        }
+        // A ticker takes seconds for one item, which is too slow for a button.
+        var speed = isTicker ? 300 : undefined;
+        handlers.previous = function() {
+            if (!swiper.params.loop && swiper.isBeginning) {
+                swiper.slideTo(swiper.slides.length - 1, speed);
+            } else {
+                swiper.slidePrev(speed);
+            }
+        };
+        handlers.next = function() {
+            if (!swiper.params.loop && swiper.isEnd) {
+                swiper.slideTo(0, speed);
+            } else {
+                swiper.slideNext(speed);
+            }
+        };
         MotionControls.bind(el, controls, handlers);
 
         // Without anything to slide to there is nothing to control.
@@ -308,8 +315,12 @@ define(['block_latest_news/motion-controls'], function(MotionControls) {
                         equaliseRowHeights(el, mainSwiper);
                     });
                     var resizeT;
-                    window.addEventListener('resize', function() {
+                    window.addEventListener('resize', function onResize() {
                         clearTimeout(resizeT);
+                        if (!el.isConnected) {
+                            window.removeEventListener('resize', onResize);
+                            return;
+                        }
                         resizeT = setTimeout(function() {
                             equaliseRowHeights(el, mainSwiper);
                         }, 200);

@@ -34,6 +34,15 @@ use blog_listing;
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class blog_posts_helper {
+    /** @var int Saved instead of a tag that was lost when the block was restored on another site. */
+    public const TAG_LOST = -1;
+
+    /** @var int Entries read at a time. */
+    private const BATCH_SIZE = 24;
+
+    /** @var int Most batches read when many entries may not be shown. */
+    private const MAX_BATCHES = 10;
+
     /**
      * Fetch recent blog post items.
      *
@@ -77,13 +86,16 @@ class blog_posts_helper {
             $filter['course'] = (int)$course->id;
         }
 
-        $bloglisting = new blog_listing($filter);
-        $entries = $bloglisting->get_entries(0, $numitems);
+        $syscontext = context_system::instance();
+        if (!has_capability('moodle/blog:view', $syscontext)) {
+            return $items;
+        }
+
+        $entries = self::get_visible_entries($filter, $numitems);
         if (empty($entries)) {
             return $items;
         }
 
-        $syscontext = context_system::instance();
         $fs = get_file_storage();
         $canviewfullnames = has_capability('moodle/site:viewfullnames', $syscontext);
 
@@ -127,6 +139,33 @@ class blog_posts_helper {
         }
 
         return $items;
+    }
+
+    /**
+     * The latest entries the current user may open. The listing itself also returns entries, such as drafts of
+     * other people, that the blog page refuses to show.
+     *
+     * @param array $filter Filter for blog_listing.
+     * @param int $numitems
+     * @return stdClass[]
+     */
+    private static function get_visible_entries(array $filter, int $numitems): array {
+        $visible = [];
+        for ($batch = 0; $batch < self::MAX_BATCHES; $batch++) {
+            $entries = (new blog_listing($filter))->get_entries($batch * self::BATCH_SIZE, self::BATCH_SIZE) ?: [];
+            foreach ($entries as $entry) {
+                if (blog_user_can_view_user_entry($entry->userid, $entry)) {
+                    $visible[] = $entry;
+                    if (count($visible) >= $numitems) {
+                        return $visible;
+                    }
+                }
+            }
+            if (count($entries) < self::BATCH_SIZE) {
+                break;
+            }
+        }
+        return $visible;
     }
 
     /**
