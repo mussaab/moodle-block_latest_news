@@ -54,8 +54,13 @@ final class courses_helper_test extends \advanced_testcase {
         $this->setUser($generator->create_user());
         $this->assertSame(['B open', 'A open'], $this->titles($courses));
         $this->assertSame(['B open'], $this->titles($courses, 1));
+
+        // Visitors who are not logged in only see them on sites that are open to everyone.
         $this->setUser(null);
+        set_config('forcelogin', 0);
         $this->assertSame(['B open', 'A open'], $this->titles($courses));
+        set_config('forcelogin', 1);
+        $this->assertSame([], $this->titles($courses));
     }
 
     /**
