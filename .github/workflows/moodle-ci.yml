@@ -48,7 +48,7 @@ jobs:
 
     steps:
       - name: Check out the plugin
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: plugin
 
@@ -113,7 +113,7 @@ jobs:
 
       - name: Keep Behat failure screenshots
         if: ${{ failure() && steps.behat.outcome == 'failure' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: behat-${{ matrix.php }}-${{ matrix.moodle-branch }}-${{ matrix.database }}
           path: ${{ github.workspace }}/moodledata/behat_dump

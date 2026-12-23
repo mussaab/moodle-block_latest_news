@@ -44,10 +44,11 @@ Feature: Latest News block
     And "Pause moving news" "button" should exist in the "Latest News" "block"
 
   @javascript
-  Scenario: A teacher changes how the news looks and turns the dates on and off
+  Scenario: A teacher changes how the news looks and turns the author on and off
     Given I am on the "Course 1" course page logged in as "teacher1"
     And I turn editing mode on
     When I configure the "Latest News" block
+    And I expand all fieldsets
     And I press "Thumbnail list (static)"
     And I set the field "Display Author" to "1"
     And I press "Save changes"
