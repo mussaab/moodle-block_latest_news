@@ -33,12 +33,13 @@ final class block_latest_news_test extends \advanced_testcase {
      * Render the block on a course page.
      *
      * @param array $config Block settings.
+     * @param \stdClass|null $course Null for a new course.
      * @return string
      */
-    private function render(array $config): string {
+    private function render(array $config, ?\stdClass $course = null): string {
         $this->setAdminUser();
         $generator = $this->getDataGenerator();
-        $course = $generator->create_course(['newsitems' => 5]);
+        $course ??= $generator->create_course(['newsitems' => 5]);
         $forum = forum_get_course_forum($course->id, 'news');
         for ($i = 0; $i < 2; $i++) {
             $generator->get_plugin_generator('mod_forum')->create_discussion([
@@ -153,5 +154,28 @@ final class block_latest_news_test extends \advanced_testcase {
             $this->assertStringContainsString('news-badge--new', $html);
             $this->assertStringContainsString('/mod/forum/view.php?f=', $html);
         }
+    }
+
+    /**
+     * A block whose tag was lost shows no blog posts, instead of all of them.
+     */
+    public function test_lost_blog_tag(): void {
+        global $CFG;
+        require_once($CFG->dirroot . '/mod/forum/lib.php');
+        $this->resetAfterTest();
+        set_config('enableblogs', 1);
+        set_config('bloglevel', BLOG_SITE_LEVEL);
+        $this->setAdminUser();
+        $this->getDataGenerator()->get_plugin_generator('core_blog')->create_entry([
+            'userid' => get_admin()->id,
+            'subject' => 'A blog post',
+            'summary' => 'Text',
+            'publishstate' => 'site',
+        ]);
+        $config = ['transition' => 'list', 'content_type' => 'blogposts'];
+        $this->assertStringContainsString('A blog post', $this->render($config + ['blog_tag' => ''], get_site()));
+        $html = $this->render($config + ['blog_tag' => blog_posts_helper::TAG_LOST], get_site());
+        $this->assertStringNotContainsString('A blog post', $html);
+        $this->assertStringContainsString(get_string('noblogposts', 'block_latest_news'), $html);
     }
 }

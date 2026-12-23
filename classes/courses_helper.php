@@ -34,6 +34,9 @@ use core_course_category;
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class courses_helper {
+    /** @var int Courses read at a time. */
+    private const BATCH_SIZE = 50;
+
     /**
      * Build items for the configured courses.
      *
@@ -69,27 +72,25 @@ class courses_helper {
             return $items;
         }
 
-        [$insql, $params] = $DB->get_in_or_equal($courseids);
-        $courses = $DB->get_records_select('course', "id $insql AND visible = 1", $params);
-        if (empty($courses)) {
-            return $items;
-        }
-
-        // Preserve the selection order, drop any courses the user may not know about. Being enrolled is not
-        // required: like the course catalogue, the block may advertise courses the user can still join.
-        $ordered = [];
-        foreach ($courseids as $cid) {
-            if (!isset($courses[$cid])) {
-                continue;
-            }
-            if (core_course_category::can_view_course_info($courses[$cid]) || can_access_course($courses[$cid])) {
-                $ordered[] = $courses[$cid];
-                if (count($ordered) >= $numitems) {
-                    break;
+        // Keep the selection order, and drop courses the user may not know about. Being enrolled is not required:
+        // like the course catalogue, the block may advertise courses the user can still join. A category can hold
+        // thousands of courses, so they are read in batches until there are enough.
+        $courses = [];
+        foreach (array_chunk($courseids, self::BATCH_SIZE) as $batch) {
+            [$insql, $params] = $DB->get_in_or_equal($batch);
+            $records = $DB->get_records_select('course', "id $insql AND visible = 1", $params);
+            foreach ($batch as $id) {
+                if (
+                    isset($records[$id])
+                    && (core_course_category::can_view_course_info($records[$id]) || can_access_course($records[$id]))
+                ) {
+                    $courses[] = $records[$id];
+                    if (count($courses) >= $numitems) {
+                        break 2;
+                    }
                 }
             }
         }
-        $courses = $ordered;
 
         $fs = get_file_storage();
 
@@ -200,33 +201,18 @@ class courses_helper {
     }
 
     /**
-     * Courses the current user is allowed to know about, for the autocomplete.
+     * Selected courses that the current user may not see, for the course picker.
      *
-     * Already selected courses stay in the list so that saving the form does not drop them,
-     * but their name is withheld if the current user may not see it.
+     * They stay in the picker so that saving the form does not drop them, but their name is withheld.
      *
      * @param int[] $selected Currently selected course ids.
-     * @return array<int, string> Map of courseid => fullname.
+     * @return array<int, string> Map of courseid => label.
      */
-    public static function get_all_courses_for_select(array $selected = []): array {
+    public static function get_hidden_selected_courses(array $selected): array {
         global $DB;
-        $selected = array_map('intval', $selected);
         $options = [];
-        $courses = $DB->get_records_select(
-            'course',
-            'id <> ?',
-            [SITEID],
-            'fullname ASC',
-            'id, fullname, visible, category'
-        );
-        foreach ($courses as $course) {
-            if (core_course_category::can_view_course_info($course)) {
-                $options[(int)$course->id] = format_string(
-                    $course->fullname,
-                    true,
-                    ['context' => context_course::instance($course->id)]
-                );
-            } else if (in_array((int)$course->id, $selected, true)) {
+        foreach ($DB->get_records_list('course', 'id', $selected, '', 'id, visible, category') as $course) {
+            if (!core_course_category::can_view_course_info($course) && !can_access_course($course)) {
                 $options[(int)$course->id] = get_string('hiddencourse', 'block_latest_news', $course->id);
             }
         }

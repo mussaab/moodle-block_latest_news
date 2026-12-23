@@ -30,17 +30,31 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 final class item_helper_test extends \advanced_testcase {
     /**
-     * The first image on this site is used, images on other servers never are.
+     * The first image file in Moodle's file storage is used, every other address is skipped.
      *
      * @param string $html
-     * @param string|null $expected Path below the site address, null for no image.
+     * @param string|null $expected Path below pluginfile.php, null for no image.
      */
     #[DataProvider('image_provider')]
     public function test_first_html_image(string $html, ?string $expected): void {
         global $CFG;
-        $html = str_replace('WWWROOT', $CFG->wwwroot, $html);
-        $expected = $expected === null ? null : str_replace('WWWROOT', $CFG->wwwroot, $expected);
-        $this->assertSame($expected, item_helper::first_html_image($html, 5, 'mod_forum', 'post', 9));
+        $this->resetAfterTest();
+        $context = \context_system::instance();
+        foreach (['/a.png', '/sub/b c.png', '/notes.txt'] as $path) {
+            get_file_storage()->create_file_from_string([
+                'contextid' => $context->id,
+                'component' => 'blog',
+                'filearea' => 'post',
+                'itemid' => 9,
+                'filepath' => rtrim(dirname($path), '/') . '/',
+                'filename' => basename($path),
+            ], 'content');
+        }
+        $root = parse_url($CFG->wwwroot, PHP_URL_PATH) ?? '';
+        $html = str_replace(['WWWROOT', 'ROOT'], [$CFG->wwwroot, $root], $html);
+        $expected = $expected === null ? null
+            : $CFG->wwwroot . '/pluginfile.php/' . str_replace('CONTEXT', $context->id, $expected);
+        $this->assertSame($expected, item_helper::first_html_image($html, $context->id, 'blog', 'post', 9));
     }
 
     /**
@@ -52,14 +66,25 @@ final class item_helper_test extends \advanced_testcase {
         return [
             'none' => ['<p>Text</p>', null],
             'empty' => ['', null],
-            'uploaded' => ['<p><img src="@@PLUGINFILE@@/a.png"></p>', 'WWWROOT/pluginfile.php/5/mod_forum/post/9/a.png'],
-            'unquoted' => ['<img alt="a > b" src=@@PLUGINFILE@@/a.png>', 'WWWROOT/pluginfile.php/5/mod_forum/post/9/a.png'],
-            'lazy' => ['<img data-src="x.png" src="WWWROOT/b.png?a=1&amp;b=2">', 'WWWROOT/b.png?a=1&b=2'],
-            'server relative' => ['<img src="/c.png">', '/c.png'],
+            'uploaded' => ['<p><img src="@@PLUGINFILE@@/a.png"></p>', 'CONTEXT/blog/post/9/a.png'],
+            'unquoted' => ['<img alt="a > b" src=@@PLUGINFILE@@/a.png>', 'CONTEXT/blog/post/9/a.png'],
+            'folder and space' => ['<img src="@@PLUGINFILE@@/sub/b%20c.png?x=1">', 'CONTEXT/blog/post/9/sub/b%20c.png'],
+            'missing file' => ['<img src="@@PLUGINFILE@@/gone.png">', null],
+            'not an image' => ['<img src="@@PLUGINFILE@@/notes.txt">', null],
+            'missing file first' => ['<img src="@@PLUGINFILE@@/gone.png"><img src="@@PLUGINFILE@@/a.png">',
+                'CONTEXT/blog/post/9/a.png'],
+            'other file on this site' => ['<img src="WWWROOT/pluginfile.php/7/x/y/b.png?a=1&amp;b=2">', '7/x/y/b.png?a=1&b=2'],
+            'server relative file' => ['<img src="ROOT/pluginfile.php/7/x/y/c.png">', '7/x/y/c.png'],
+            'other page' => ['<img src="WWWROOT/login/logout.php">', null],
+            'server relative page' => ['<img src="/login/logout.php">', null],
+            'other page through the file address' => ['<img src="WWWROOT/pluginfile.php/../login/logout.php">', null],
+            'other page, encoded' => ['<img src="WWWROOT/pluginfile.php/%2e%2E/login/logout.php">', null],
+            'backslash in file address' => ['<img src="WWWROOT/pluginfile.php/..\\login/logout.php">', null],
             'other server' => ['<img src="https://example.org/t.gif">', null],
             'other server, no protocol' => ['<img src="//example.org/t.gif">', null],
-            'similar address' => ['<img src="WWWROOT.example.org/t.gif">', null],
-            'other server first' => ['<img src="https://example.org/t.gif"><img src="WWWROOT/b.png">', 'WWWROOT/b.png'],
+            'other server, backslash' => ['<img src="/\\example.org/t.gif">', null],
+            'other server, tab' => ['<img src="/&#9;/example.org/t.gif">', null],
+            'similar address' => ['<img src="WWWROOT.example.org/pluginfile.php/t.gif">', null],
         ];
     }
 
@@ -84,6 +109,15 @@ final class item_helper_test extends \advanced_testcase {
         $long = item_helper::summary(str_repeat('word ', 100), FORMAT_HTML, $context, 80);
         $this->assertLessThanOrEqual(80, \core_text::strlen($long));
         $this->assertStringEndsWith('...', $long);
+
+        // Signs that look like HTML are text here, and are not completed or left out of the length.
+        $text = 'If a < b and c > d then the result is long enough to be cut';
+        $this->assertSame('If a < b and c > d then the...', item_helper::summary($text, FORMAT_PLAIN, $context, 30));
+        $text = 'Use <strong> for bold words and more words after it';
+        $this->assertSame('Use <strong> for bold words...', item_helper::summary($text, FORMAT_PLAIN, $context, 30));
+        // Words of other languages, and languages without spaces.
+        $this->assertSame('مرحبا بكم في...', item_helper::summary('مرحبا بكم في المدرسة الجديدة', FORMAT_HTML, $context, 18));
+        $this->assertSame(str_repeat('新', 27) . '...', item_helper::summary(str_repeat('新', 50), FORMAT_HTML, $context, 30));
     }
 
     /**

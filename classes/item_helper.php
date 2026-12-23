@@ -60,15 +60,16 @@ class item_helper {
     }
 
     /**
-     * URL of the first <img> in a piece of stored HTML that is hosted on this site, else null.
+     * URL of the first <img> in a piece of stored HTML that is a file in this site's file storage, else null.
      *
-     * Images on other servers are skipped, because loading them would tell that server who is reading the page.
+     * Other addresses are skipped. Images on other servers would tell that server who is reading the page, and
+     * other addresses on this site could be any page.
      *
      * @param string|null $html Stored HTML, still containing @@PLUGINFILE@@ placeholders.
      * @param int $contextid
      * @param string $component
      * @param string $filearea
-     * @param int|null $itemid
+     * @param int|null $itemid Null if the URLs of the file area contain no item id.
      * @return string|null
      */
     public static function first_html_image(
@@ -78,28 +79,63 @@ class item_helper {
         string $filearea,
         ?int $itemid
     ): ?string {
-        global $CFG;
         if (empty($html)) {
             return null;
         }
-        require_once($CFG->libdir . '/filelib.php');
-        $rewritten = file_rewrite_pluginfile_urls($html, 'pluginfile.php', $contextid, $component, $filearea, $itemid);
         $document = new \DOMDocument();
         $previous = libxml_use_internal_errors(true);
-        $document->loadHTML('<?xml encoding="utf-8"?><div>' . $rewritten . '</div>', LIBXML_NONET);
+        $document->loadHTML('<?xml encoding="utf-8"?><div>' . $html . '</div>', LIBXML_NONET);
         libxml_clear_errors();
         libxml_use_internal_errors($previous);
         foreach ($document->getElementsByTagName('img') as $image) {
             $source = trim($image->getAttribute('src'));
-            if (strpos($source, $CFG->wwwroot . '/') === 0) {
-                return $source;
+            if (strpos($source, '@@PLUGINFILE@@/') === 0) {
+                $path = rawurldecode(preg_replace('~[?#].*$~s', '', substr($source, strlen('@@PLUGINFILE@@'))));
+                $split = strrpos($path, '/') + 1;
+                $file = get_file_storage()->get_file(
+                    $contextid,
+                    $component,
+                    $filearea,
+                    $itemid ?? 0,
+                    substr($path, 0, $split),
+                    substr($path, $split)
+                );
+                $url = $file ? self::first_file_image([$file], $itemid !== null) : null;
+            } else {
+                $url = self::site_file_url($source);
             }
-            if (preg_match('~^/(?!/)~', $source)) {
-                // Relative to the server, which is not the same as relative to $CFG->wwwroot.
-                return $source;
+            if ($url !== null) {
+                return $url;
             }
         }
         return null;
+    }
+
+    /**
+     * The address if it is a file served by Moodle on this site, for example an image copied from another page.
+     *
+     * Only plain characters are accepted, because browsers read some addresses, such as those with a backslash,
+     * differently from how they look. Moodle still checks whether the reader may see the file.
+     *
+     * @param string $source
+     * @return string|null
+     */
+    private static function site_file_url(string $source): ?string {
+        global $CFG;
+        $base = $CFG->wwwroot . '/pluginfile.php/';
+        $path = parse_url($base, PHP_URL_PATH);
+        if (strpos($source, $path) === 0) {
+            $source = $base . substr($source, strlen($path));
+        }
+        if (strpos($source, $base) !== 0) {
+            return null;
+        }
+        $rest = substr($source, strlen($base));
+        $folder = '~(^|/)\.{1,2}(/|$)~';
+        if (!preg_match('~^[\w\-./%!$&\'()*+,;=:@?]+$~uD', $rest) || preg_match($folder, rawurldecode(strtok($rest, '?')))) {
+            return null;
+        }
+        return $source;
     }
 
     /**
@@ -154,7 +190,25 @@ class item_helper {
         $html = preg_replace('~<(script|style)\b.*?</\1\s*>~is', ' ', $html);
         $html = preg_replace('~<(?=/(?:p|div|li|h[1-6]|t[dhr]|blockquote)\b|br\b)~i', ' <', $html);
         $text = trim(preg_replace('/[\s\x{00A0}]+/u', ' ', self::plain_string($html, $context)));
-        return shorten_text($text, $length);
+        return self::shorten($text, $length);
+    }
+
+    /**
+     * Shorten plain text at the end of a word. Moodle's shorten_text() is for HTML and would close a "<b>" in the text.
+     *
+     * @param string $text
+     * @param int $length Maximum number of characters.
+     * @return string
+     */
+    private static function shorten(string $text, int $length): string {
+        if (\core_text::strlen($text) <= $length) {
+            return $text;
+        }
+        $start = \core_text::substr($text, 0, max(1, $length - 3) + 1);
+        $space = \core_text::strrpos($start, ' ');
+        // Languages without spaces between words are cut anywhere.
+        $end = $space ? $space : \core_text::strlen($start) - 1;
+        return rtrim(\core_text::substr($start, 0, $end)) . '...';
     }
 
     /**

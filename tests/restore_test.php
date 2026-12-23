@@ -106,6 +106,6 @@ final class restore_test extends \advanced_testcase {
         $this->assertSame('list', $restored->transition);
         $this->assertEquals([$newcourseid], $restored->courses);
         $this->assertSame([], $restored->categories);
-        $this->assertEmpty($restored->blog_tag);
+        $this->assertSame(blog_posts_helper::TAG_LOST, $restored->blog_tag);
     }
 }
