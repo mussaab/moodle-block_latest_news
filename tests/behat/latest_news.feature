@@ -58,3 +58,20 @@ Feature: Latest News block
     And I set the field "Display Author" to "0"
     And I press "Save changes"
     And I should not see "Teacher One" in the "Latest News" "block"
+
+  @javascript
+  Scenario: A teacher adds summaries and a link to all announcements
+    Given I am on the "Course 1" course page logged in as "teacher1"
+    And I turn editing mode on
+    When I configure the "Latest News" block
+    And I expand all fieldsets
+    And I press "Thumbnail list (static)"
+    And I set the following fields to these values:
+      | Summary           | Short  |
+      | Mark as new for   | 7 days |
+      | Link to all items | 1      |
+    And I press "Save changes"
+    Then I should see "Body of second story" in the "Latest News" "block"
+    And I should see "New" in the ".news-badge--new" "css_element"
+    And I click on "View all" "link" in the "Latest News" "block"
+    And I should see "First story" in the "region-main" "region"

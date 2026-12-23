@@ -35,9 +35,16 @@ class announcements_helper {
      * @param stdClass $course
      * @param bool $displaydates
      * @param bool $displayauthor
+     * @param array $options Extras, see {@see item_helper::add_extras()}, and pinnedfirst (bool).
      * @return stdClass[] Array of announcement items.
      */
-    public static function get_announcements_data(int $numitems, stdClass $course, bool $displaydates, bool $displayauthor): array {
+    public static function get_announcements_data(
+        int $numitems,
+        stdClass $course,
+        bool $displaydates,
+        bool $displayauthor,
+        array $options = []
+    ): array {
         global $CFG, $DB;
 
         require_once($CFG->dirroot . '/mod/forum/lib.php');
@@ -66,7 +73,7 @@ class announcements_helper {
             return $items;
         }
 
-        $sort = forum_get_default_sort_order(true, 'p.modified', 'd', false);
+        $sort = forum_get_default_sort_order(true, 'p.modified', 'd', !empty($options['pinnedfirst']));
         $discussions = forum_get_discussions($cm, $sort, false, -1, $numitems, false, -1, 0, FORUM_POSTS_ALL_USER_GROUPS);
 
         if (!$discussions) {
@@ -82,10 +89,10 @@ class announcements_helper {
             $item->title = item_helper::plain_string($discussion->name, $context);
             $item->url = (new moodle_url('/mod/forum/discuss.php', ['d' => $discussion->discussion]))->out(false);
 
+            $posttime = !empty($CFG->forum_enabletimedposts) && ($discussion->timestart > $discussion->modified)
+                ? $discussion->timestart : $discussion->modified;
             $item->posttime = "";
             if ($displaydates) {
-                $posttime = !empty($CFG->forum_enabletimedposts) && ($discussion->timestart > $discussion->modified)
-                    ? $discussion->timestart : $discussion->modified;
                 $item->posttime = userdate($posttime, get_string('strftimedatetime', 'langconfig'));
             }
 
@@ -105,10 +112,11 @@ class announcements_helper {
                 false
             );
             $image = item_helper::first_file_image($files);
+            $post = $image === null || !empty($options['summarylength'])
+                ? $DB->get_record('forum_posts', ['id' => $discussion->firstpost], 'message, messageformat') : null;
             if ($image === null) {
-                $message = $DB->get_field('forum_posts', 'message', ['id' => $discussion->firstpost]);
                 $image = item_helper::first_html_image(
-                    $message ?: null,
+                    $post->message ?? null,
                     $context->id,
                     'mod_forum',
                     'post',
@@ -117,9 +125,33 @@ class announcements_helper {
             }
             $item->image = $image ?? item_helper::fallback_image();
 
+            item_helper::add_extras(
+                $item,
+                $options,
+                (int)$posttime,
+                $post->message ?? null,
+                $post->messageformat ?? FORMAT_HTML,
+                $context,
+                empty($options['label']) ? '' : item_helper::first_tag('mod_forum', 'forum_posts', (int)$discussion->firstpost),
+                !empty($options['pinnedfirst']) && !empty($discussion->pinned)
+            );
+
             $items[] = $item;
         }
 
         return $items;
+    }
+
+    /**
+     * Page with all announcements of a course that has announcements to show.
+     *
+     * @param stdClass $course
+     * @return string|null
+     */
+    public static function get_all_url(stdClass $course): ?string {
+        global $CFG;
+        require_once($CFG->dirroot . '/mod/forum/lib.php');
+        $forum = forum_get_course_forum($course->id, 'news');
+        return $forum ? (new moodle_url('/mod/forum/view.php', ['f' => $forum->id]))->out(false) : null;
     }
 }

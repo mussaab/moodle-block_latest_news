@@ -120,6 +120,33 @@ class block_latest_news_edit_form extends block_edit_form {
         $mform->setDefault('config_num_items', 3);
         $mform->addHelpButton('config_num_items', 'numberofitems', 'block_latest_news');
 
+        $mform->addElement('select', 'config_summary_length', get_string('summarylength', 'block_latest_news'), [
+            0 => get_string('none'),
+            80 => get_string('summaryshort', 'block_latest_news'),
+            160 => get_string('summarymedium', 'block_latest_news'),
+            300 => get_string('summarylong', 'block_latest_news'),
+        ]);
+        $mform->setDefault('config_summary_length', 0);
+        $mform->addHelpButton('config_summary_length', 'summarylength', 'block_latest_news');
+
+        $mform->addElement('advcheckbox', 'config_display_label', get_string('displaylabel', 'block_latest_news'));
+        $mform->addHelpButton('config_display_label', 'displaylabel', 'block_latest_news');
+
+        $newchoices = [0 => get_string('never')];
+        foreach ([1, 3, 7, 14, 30] as $days) {
+            $newchoices[$days] = get_string('numday' . ($days > 1 ? 's' : ''), '', $days);
+        }
+        $mform->addElement('select', 'config_new_days', get_string('newdays', 'block_latest_news'), $newchoices);
+        $mform->setDefault('config_new_days', 0);
+        $mform->addHelpButton('config_new_days', 'newdays', 'block_latest_news');
+
+        $mform->addElement('advcheckbox', 'config_pinned_first', get_string('pinnedfirst', 'block_latest_news'));
+        $mform->addHelpButton('config_pinned_first', 'pinnedfirst', 'block_latest_news');
+        $mform->disabledIf('config_pinned_first', 'config_content_type', 'neq', 'announcements');
+
+        $mform->addElement('advcheckbox', 'config_view_all', get_string('viewallsetting', 'block_latest_news'));
+        $mform->addHelpButton('config_view_all', 'viewallsetting', 'block_latest_news');
+
         $slidesperviewchoices = array_combine(range(1, 6), range(1, 6));
         $mform->addElement(
             'select',

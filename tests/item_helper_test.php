@@ -70,4 +70,36 @@ final class item_helper_test extends \advanced_testcase {
         $this->assertSame('A & B "c"', item_helper::plain_string('<b>A</b> &amp; B "c"', \context_system::instance()));
         $this->assertSame('', item_helper::plain_string(null, \context_system::instance()));
     }
+
+    /**
+     * Summaries are readable plain text of a limited length.
+     */
+    public function test_summary(): void {
+        $context = \context_system::instance();
+        $this->assertSame('', item_helper::summary(null, FORMAT_HTML, $context, 80));
+        $html = '<style>p {}</style><p>One<br>two</p><script>alert(1)</script><ul><li>three</li><li>four</li></ul>';
+        $this->assertSame('One two three four', item_helper::summary($html, FORMAT_HTML, $context, 80));
+        $this->assertSame('1 < 2 <b>', item_helper::summary('1 < 2 <b>', FORMAT_PLAIN, $context, 80));
+        $this->assertSame('Bold text', item_helper::summary('**Bold** text', FORMAT_MARKDOWN, $context, 80));
+        $long = item_helper::summary(str_repeat('word ', 100), FORMAT_HTML, $context, 80);
+        $this->assertLessThanOrEqual(80, \core_text::strlen($long));
+        $this->assertStringEndsWith('...', $long);
+    }
+
+    /**
+     * Only items from the chosen number of days are new. Items from the future are not.
+     */
+    public function test_new_badge(): void {
+        $clock = $this->mock_clock_with_frozen();
+        $isnew = function (int $age, int $days) use ($clock): bool {
+            $item = new \stdClass();
+            $time = $clock->time() - $age;
+            item_helper::add_extras($item, ['newdays' => $days], $time, '', FORMAT_HTML, \context_system::instance());
+            return $item->isnew;
+        };
+        $this->assertTrue($isnew(DAYSECS - 1, 1));
+        $this->assertFalse($isnew(DAYSECS, 1));
+        $this->assertFalse($isnew(-HOURSECS, 1));
+        $this->assertFalse($isnew(0, 0));
+    }
 }

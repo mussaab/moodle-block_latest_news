@@ -103,6 +103,77 @@ class item_helper {
     }
 
     /**
+     * Add the optional magazine details to an item. Every detail is set, so templates never use one of a parent.
+     *
+     * @param \stdClass $item
+     * @param array $options summarylength (characters, 0 for none), label (bool) and newdays (0 for never).
+     * @param int $time When the item was published.
+     * @param string|null $html Stored text of the item.
+     * @param int|string $format Format of the text.
+     * @param \context $context
+     * @param string $label Topic of the item, already plain text.
+     * @param bool $pinned
+     */
+    public static function add_extras(
+        \stdClass $item,
+        array $options,
+        int $time,
+        ?string $html,
+        $format,
+        \context $context,
+        string $label = '',
+        bool $pinned = false
+    ): void {
+        $length = (int)($options['summarylength'] ?? 0);
+        $newdays = (int)($options['newdays'] ?? 0);
+        $now = \core\di::get(\core\clock::class)->time();
+        $item->summary = $length > 0 ? self::summary($html, $format, $context, $length) : '';
+        $item->isnew = $newdays > 0 && $time <= $now && $time > $now - $newdays * DAYSECS;
+        $item->label = !empty($options['label']) ? $label : '';
+        $item->pinned = $pinned;
+        $item->hasbadges = $item->isnew || $item->pinned || $item->label !== '';
+    }
+
+    /**
+     * The start of a text as plain, unescaped text.
+     *
+     * @param string|null $html Stored text.
+     * @param int|string $format
+     * @param \context $context
+     * @param int $length Maximum number of characters.
+     * @return string
+     */
+    public static function summary(?string $html, $format, \context $context, int $length): string {
+        $html = (string)$html;
+        if ((int)$format === (int)FORMAT_PLAIN) {
+            $html = s($html);
+        } else if ((int)$format === (int)FORMAT_MARKDOWN) {
+            $html = markdown_to_html($html);
+        }
+        // Scripts and styles have text of their own, and without a space the last and first words of blocks would join.
+        $html = preg_replace('~<(script|style)\b.*?</\1\s*>~is', ' ', $html);
+        $html = preg_replace('~<(?=/(?:p|div|li|h[1-6]|t[dhr]|blockquote)\b|br\b)~i', ' <', $html);
+        $text = trim(preg_replace('/[\s\x{00A0}]+/u', ' ', self::plain_string($html, $context)));
+        return shorten_text($text, $length);
+    }
+
+    /**
+     * The first tag of an item as plain, unescaped text.
+     *
+     * @param string $component
+     * @param string $itemtype
+     * @param int $itemid
+     * @return string
+     */
+    public static function first_tag(string $component, string $itemtype, int $itemid): string {
+        if (!\core_tag_tag::is_enabled($component, $itemtype)) {
+            return '';
+        }
+        $tags = \core_tag_tag::get_item_tags($component, $itemtype, $itemid);
+        return $tags ? html_entity_decode(reset($tags)->get_display_name(false), ENT_QUOTES | ENT_HTML5, 'UTF-8') : '';
+    }
+
+    /**
      * URL of the placeholder used for announcements and blog posts without an image.
      *
      * @return string
