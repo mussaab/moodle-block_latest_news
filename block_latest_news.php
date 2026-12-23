@@ -159,9 +159,23 @@ class block_latest_news extends block_base {
         $courseid = $this->page->course->id ?? SITEID;
         $course = get_course($courseid);
 
+        $options = [
+            'summarylength' => max(0, min(500, (int)($this->config->summary_length ?? 0))),
+            'newdays' => max(0, min(365, (int)($this->config->new_days ?? 0))),
+            'label' => !empty($this->config->display_label),
+            'pinnedfirst' => !empty($this->config->pinned_first),
+        ];
+        $allurl = null;
         $announcements = [];
         if ($contenttype === 'announcements') {
-            $announcements = announcements_helper::get_announcements_data($numitems, $course, $displaydates, $displayauthor);
+            $announcements = announcements_helper::get_announcements_data(
+                $numitems,
+                $course,
+                (bool)$displaydates,
+                (bool)$displayauthor,
+                $options
+            );
+            $allurl = announcements_helper::get_all_url($course);
         } else if ($contenttype === 'blogposts') {
             $blogtag = !empty($this->config->blog_tag) ? (int)$this->config->blog_tag : null;
             $announcements = blog_posts_helper::get_blog_posts_data(
@@ -169,8 +183,10 @@ class block_latest_news extends block_base {
                 $course,
                 (bool)$displaydates,
                 (bool)$displayauthor,
-                $blogtag
+                $blogtag,
+                $options
             );
+            $allurl = blog_posts_helper::get_all_url($course, $blogtag);
         } else if ($contenttype === 'courses') {
             // Moodle's autocomplete with multiple=true returns either an array
             // or a comma-separated PARAM_SEQUENCE string depending on the path;
@@ -188,14 +204,17 @@ class block_latest_news extends block_base {
             if ($coursesmode === 'category') {
                 $categoryids = $normalize($this->config->categories ?? '');
                 $courseids = courses_helper::expand_categories_to_courses($categoryids);
+                $allurl = courses_helper::get_all_url($categoryids);
             } else {
                 $courseids = $normalize($this->config->courses ?? '');
+                $allurl = courses_helper::get_all_url();
             }
             $announcements = courses_helper::get_courses_data(
                 $numitems,
                 $courseids,
                 (bool)$displaydates,
-                (bool)$displayauthor
+                (bool)$displayauthor,
+                $options
             );
         }
 
@@ -234,6 +253,7 @@ class block_latest_news extends block_base {
             'is_textonly' => $layout === 'text-only',
             'items' => $announcements,
             'noitems' => empty($announcements),
+            'viewallurl' => !empty($this->config->view_all) && $announcements ? $allurl : null,
         ];
         $contextdata = static_layouts::extend($contextdata, $transition, (int)($this->config->columns ?? 3));
         $this->content->text = $OUTPUT->render_from_template('block_latest_news/vertical_news_ticker', $contextdata);

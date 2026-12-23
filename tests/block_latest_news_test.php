@@ -134,4 +134,24 @@ final class block_latest_news_test extends \advanced_testcase {
         $this->assertEmpty($config->courses);
         $this->assertEquals([2], $config->categories);
     }
+
+    /**
+     * The magazine details are off by default and escaped when they are on.
+     */
+    public function test_magazine_details(): void {
+        global $CFG;
+        require_once($CFG->dirroot . '/mod/forum/lib.php');
+        $this->resetAfterTest();
+        foreach (['list', 'grid', 'spotlight', 'magazine', 'hero', 'slider-headlines'] as $transition) {
+            $html = $this->render(['transition' => $transition]);
+            $this->assertStringNotContainsString('news-summary', $html);
+            $this->assertStringNotContainsString('news-badge--', $html);
+            $this->assertStringNotContainsString('news-viewall', $html);
+
+            $html = $this->render(['transition' => $transition, 'summary_length' => 80, 'new_days' => 7, 'view_all' => 1]);
+            $this->assertStringContainsString('news-summary', $html);
+            $this->assertStringContainsString('news-badge--new', $html);
+            $this->assertStringContainsString('/mod/forum/view.php?f=', $html);
+        }
+    }
 }

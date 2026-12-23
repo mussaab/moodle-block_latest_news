@@ -42,6 +42,7 @@ class blog_posts_helper {
      * @param bool $displaydates Whether to populate the posttime field.
      * @param bool $displayauthor Whether to populate the userfullname field.
      * @param int|null $tagid    Optional tag id — when set, only matching entries are returned.
+     * @param array $options Extras, see {@see item_helper::add_extras()}.
      * @return stdClass[]
      */
     public static function get_blog_posts_data(
@@ -49,7 +50,8 @@ class blog_posts_helper {
         ?stdClass $course,
         bool $displaydates,
         bool $displayauthor,
-        ?int $tagid = null
+        ?int $tagid = null,
+        array $options = []
     ): array {
         global $CFG;
 
@@ -111,10 +113,38 @@ class blog_posts_helper {
                 ?? item_helper::first_html_image($entry->summary ?? null, $syscontext->id, 'blog', 'post', $entry->id)
                 ?? item_helper::fallback_image();
 
+            item_helper::add_extras(
+                $item,
+                $options,
+                (int)$entry->created,
+                $entry->summary ?? null,
+                $entry->summaryformat ?? FORMAT_HTML,
+                $syscontext,
+                empty($options['label']) ? '' : item_helper::first_tag('core', 'post', (int)$entry->id)
+            );
+
             $items[] = $item;
         }
 
         return $items;
+    }
+
+    /**
+     * Page with all blog posts the block chooses from.
+     *
+     * @param stdClass $course
+     * @param int|null $tagid
+     * @return string
+     */
+    public static function get_all_url(stdClass $course, ?int $tagid): string {
+        $params = [];
+        if ((int)$course->id !== SITEID) {
+            $params['courseid'] = $course->id;
+        }
+        if ($tagid) {
+            $params['tagid'] = $tagid;
+        }
+        return (new moodle_url('/blog/index.php', $params))->out(false);
     }
 
     /**

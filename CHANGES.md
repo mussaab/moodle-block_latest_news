@@ -1,5 +1,15 @@
 # Changes
 
+## Unreleased
+
+New options, all off by default:
+
+* Summary: the start of the text under each title.
+* Topic label: the first tag of an announcement or blog post, or the category of a course.
+* "New" label for items from the last days.
+* Pinned announcements first.
+* Link to all items.
+
 ## 1.0.0 (2026122302)
 
 * First stable release, tested on Moodle 5.0 and 5.1.

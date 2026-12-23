@@ -96,4 +96,23 @@ final class courses_helper_test extends \advanced_testcase {
         $this->assertEqualsCanonicalizing($expected, courses_helper::expand_categories_to_courses([$parent->id]));
         $this->assertSame([], courses_helper::expand_categories_to_courses([]));
     }
+
+    /**
+     * The category is the label or takes the place of the author, but is not shown twice.
+     */
+    public function test_category_label(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $category = $this->getDataGenerator()->create_category(['name' => 'Arts & crafts']);
+        $course = $this->getDataGenerator()->create_course(['category' => $category->id, 'summary' => 'About it']);
+
+        [$item] = courses_helper::get_courses_data(1, [$course->id], false, true);
+        $this->assertSame(['Arts & crafts', ''], [$item->userfullname, $item->label]);
+        $options = ['label' => true, 'summarylength' => 80];
+        [$item] = courses_helper::get_courses_data(1, [$course->id], false, true, $options);
+        $this->assertSame(['', 'Arts & crafts', 'About it'], [$item->userfullname, $item->label, $item->summary]);
+
+        $this->assertStringContainsString('categoryid=' . $category->id, courses_helper::get_all_url([(int)$category->id]));
+        $this->assertStringEndsWith('/course/index.php', courses_helper::get_all_url([1, 2]));
+    }
 }

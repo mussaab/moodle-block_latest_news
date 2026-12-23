@@ -42,13 +42,15 @@ class courses_helper {
      * @param bool $displaydates  Whether to populate posttime (course creation).
      * @param bool $displayauthor When true, populate userfullname with category name
      *                            so the magazine/card badge has something meaningful.
+     * @param array $options Extras, see {@see item_helper::add_extras()}.
      * @return stdClass[]
      */
     public static function get_courses_data(
         int $numitems,
         array $courseids,
         bool $displaydates,
-        bool $displayauthor
+        bool $displayauthor,
+        array $options = []
     ): array {
         global $CFG, $DB;
 
@@ -107,13 +109,14 @@ class courses_helper {
                 );
             }
 
-            $item->userfullname = '';
-            if ($displayauthor) {
+            // The category is shown once: as the label if that is on, else in place of the author.
+            $showlabel = !empty($options['label']);
+            $category = '';
+            if ($displayauthor || $showlabel) {
                 $cat = core_course_category::get($course->category, IGNORE_MISSING);
-                if ($cat) {
-                    $item->userfullname = item_helper::plain_string($cat->name, $cat->get_context());
-                }
+                $category = $cat ? item_helper::plain_string($cat->name, $cat->get_context()) : '';
             }
+            $item->userfullname = $displayauthor && !$showlabel ? $category : '';
 
             // Course image, then first <img> in the summary, then Moodle's course icon (themes can override it).
             $files = $fs->get_area_files($coursecontext->id, 'course', 'overviewfiles', 0, 'sortorder', false);
@@ -125,10 +128,31 @@ class courses_helper {
             }
             $item->image = $image;
 
+            item_helper::add_extras(
+                $item,
+                $options,
+                (int)$course->timecreated,
+                $course->summary ?? null,
+                $course->summaryformat ?? FORMAT_HTML,
+                $coursecontext,
+                $category
+            );
+
             $items[] = $item;
         }
 
         return $items;
+    }
+
+    /**
+     * The course list, of one category if only that one was chosen.
+     *
+     * @param int[] $categoryids
+     * @return string
+     */
+    public static function get_all_url(array $categoryids = []): string {
+        $params = count($categoryids) === 1 ? ['categoryid' => reset($categoryids)] : [];
+        return (new moodle_url('/course/index.php', $params))->out(false);
     }
 
     /**

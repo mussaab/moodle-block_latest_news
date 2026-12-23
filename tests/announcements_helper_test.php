@@ -167,4 +167,41 @@ final class announcements_helper_test extends \advanced_testcase {
         $this->assertSame('', $items[0]->userfullname);
         $this->assertSame('', $items[0]->posttime);
     }
+
+    /**
+     * Pinned announcements only come first, and are only labelled, when that is asked for.
+     */
+    public function test_pinned_first(): void {
+        $this->create_discussion(['name' => 'Pinned', 'timemodified' => time() - WEEKSECS, 'pinned' => FORUM_DISCUSSION_PINNED]);
+        $this->create_discussion(['name' => 'Recent']);
+        $this->setUser($this->student);
+
+        $this->assertSame(['Recent', 'Pinned'], $this->titles());
+        $items = announcements_helper::get_announcements_data(12, $this->course, false, false, ['pinnedfirst' => true]);
+        $this->assertSame(['Pinned', 'Recent'], array_column($items, 'title'));
+        $this->assertSame([true, false], array_column($items, 'pinned'));
+        $this->assertSame([true, false], array_column($items, 'hasbadges'));
+    }
+
+    /**
+     * Summary, tag and age are only added when they are asked for.
+     */
+    public function test_extras(): void {
+        $discussion = $this->create_discussion(['name' => 'Story', 'message' => '<p>One &amp; two</p><p>three four five</p>']);
+        $context = \context_module::instance($this->forum->cmid ?? get_coursemodule_from_instance('forum', $this->forum->id)->id);
+        \core_tag_tag::set_item_tags('mod_forum', 'forum_posts', $discussion->firstpost, $context, ['Sports & arts', 'Other']);
+        $this->setUser($this->student);
+
+        [$item] = announcements_helper::get_announcements_data(12, $this->course, false, false);
+        $this->assertSame(['', '', false, false], [$item->summary, $item->label, $item->isnew, $item->hasbadges]);
+
+        $options = ['summarylength' => 80, 'label' => true, 'newdays' => 3];
+        [$item] = announcements_helper::get_announcements_data(12, $this->course, false, false, $options);
+        $this->assertSame('One & two three four five', $item->summary);
+        $this->assertSame('Sports & arts', $item->label);
+        $this->assertTrue($item->isnew);
+
+        $url = announcements_helper::get_all_url($this->course);
+        $this->assertSame((new \moodle_url('/mod/forum/view.php', ['f' => $this->forum->id]))->out(false), $url);
+    }
 }

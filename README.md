@@ -8,6 +8,8 @@ A Moodle block that shows the latest course announcements, blog posts or a selec
   from a gallery of previews.
 * **Three sources**: announcements of the course, blog posts (optionally with one tag), or courses chosen one by one
   or by category.
+* **Magazine details**: optional summaries, topic, "New" and "Pinned" labels, pinned announcements first, and a link
+  to all items.
 * **Per-block settings**: number of items, columns, colours, font size, image size, dates and authors.
 * **Fits anywhere**: each view adapts to the width of the block, from a sidebar to the full page, in left-to-right and
   right-to-left languages.

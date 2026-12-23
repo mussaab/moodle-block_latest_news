@@ -36,6 +36,7 @@
         "fontsize": 100,
         "imageheight": 56,
         "noitems": false,
+        "viewallurl": "https://example.com/mod/forum/view.php?f=1",
         "is_static": true,
         "is_list": true,
         "layout": "list",
@@ -46,7 +47,12 @@
                 "url": "https://example.com/mod/forum/discuss.php?d=1",
                 "image": "https://example.com/image.png",
                 "posttime": "1 January 2026, 9:00 AM",
-                "userfullname": "Teacher One"
+                "userfullname": "Teacher One",
+                "summary": "The first words of the announcement",
+                "hasbadges": true,
+                "pinned": false,
+                "isnew": true,
+                "label": "School life"
             }
         ]
     }
@@ -75,8 +81,10 @@
                         <img class="news-static-img" src="{{image}}" alt="">
                         <div class="news-static-body">
                             {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
+                            {{> block_latest_news/badges }}
                             <div class="news-title">{{title}}</div>
                             <div class="news-description">{{posttime}}</div>
+                            {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
                         </div>
                     </a>
                     {{/items}}
@@ -89,8 +97,10 @@
                         <img class="news-static-bg" src="{{image}}" alt="">
                         <div class="news-static-shade">
                             {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
+                            {{> block_latest_news/badges }}
                             <div class="news-title">{{title}}</div>
                             <div class="news-description">{{posttime}}</div>
+                            {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
                         </div>
                     </a>
                     {{/items}}
@@ -103,8 +113,10 @@
                         <img class="news-list-thumb" src="{{image}}" alt="">
                         <div class="news-list-text">
                             {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
+                            {{> block_latest_news/badges }}
                             <div class="news-title">{{title}}</div>
                             <div class="news-description">{{posttime}}</div>
+                            {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
                         </div>
                     </a>
                     {{/items}}
@@ -116,8 +128,10 @@
                     <a href="{{url}}" class="news-num-row">
                         <span class="news-num">{{number}}</span>
                         <div class="news-num-text">
+                            {{> block_latest_news/badges }}
                             <div class="news-title">{{title}}</div>
                             <div class="news-description">{{posttime}}{{#userfullname}} · {{userfullname}}{{/userfullname}}</div>
+                            {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
                         </div>
                     </a>
                     {{/items}}
@@ -131,8 +145,10 @@
                             <img class="news-static-bg" src="{{image}}" alt="">
                             <div class="news-static-shade">
                                 {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
+                                {{> block_latest_news/badges }}
                                 <div class="news-title">{{title}}</div>
                                 <div class="news-description">{{posttime}}</div>
+                                {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
                             </div>
                         </a>
                         {{/mosaic_big}}
@@ -141,6 +157,7 @@
                             <a href="{{url}}" class="news-mosaic-tile">
                                 <img class="news-static-bg" src="{{image}}" alt="">
                                 <div class="news-static-shade">
+                                    {{> block_latest_news/badges }}
                                     <div class="news-title">{{title}}</div>
                                     <div class="news-description">{{posttime}}</div>
                                 </div>
@@ -153,6 +170,7 @@
                         <a href="{{url}}" class="news-card-static">
                             <img class="news-static-img" src="{{image}}" alt="">
                             <div class="news-static-body">
+                                {{> block_latest_news/badges }}
                                 <div class="news-title">{{title}}</div>
                                 <div class="news-description">{{posttime}}</div>
                             </div>
@@ -169,8 +187,10 @@
                             <img class="news-static-img" src="{{image}}" alt="">
                             <div class="news-static-body">
                                 {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
+                                {{> block_latest_news/badges }}
                                 <div class="news-title news-lead-title">{{title}}</div>
                                 <div class="news-description">{{posttime}}</div>
+                                {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
                             </div>
                         </a>
                         {{/lead}}
@@ -179,6 +199,7 @@
                             <a href="{{url}}" class="news-lead-row">
                                 <img class="news-lead-thumb" src="{{image}}" alt="">
                                 <div class="news-list-text">
+                                    {{> block_latest_news/badges }}
                                     <div class="news-title">{{title}}</div>
                                     <div class="news-description">{{posttime}}</div>
                                 </div>
@@ -195,8 +216,10 @@
                         <div class="news-spot-img"><img src="{{image}}" alt=""></div>
                         <div class="news-spot-body">
                             {{#userfullname}}<span class="news-spot-label">{{userfullname}}</span>{{/userfullname}}
+                            {{> block_latest_news/badges }}
                             <div class="news-title news-spot-title">{{title}}</div>
                             <div class="news-description">{{posttime}}</div>
+                            {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
                             <span class="news-spot-btn">{{#str}}spotlightbutton, block_latest_news{{/str}}</span>
                         </div>
                     </a>
@@ -208,8 +231,10 @@
                     {{#items}}
                     <a href="{{url}}" class="news-tl-item">
                         <span class="news-tl-dot"></span>
+                        {{> block_latest_news/badges }}
                         <div class="news-title">{{title}}</div>
                         <div class="news-description">{{posttime}}{{#userfullname}} · {{userfullname}}{{/userfullname}}</div>
+                        {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
                     </a>
                     {{/items}}
                 </div>
@@ -219,8 +244,10 @@
                     {{#items}}
                     <a href="{{url}}" class="news-tt-item">
                         <div class="news-tt-text">
+                            {{> block_latest_news/badges }}
                             <div class="news-title">{{title}}</div>
                             <div class="news-description">{{posttime}}</div>
+                            {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
                         </div>
                         <img class="news-tt-thumb" src="{{image}}" alt="">
                     </a>
@@ -235,8 +262,10 @@
                             <img class="news-static-bg" src="{{image}}" alt="">
                             <div class="news-static-shade">
                                 {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
+                                {{> block_latest_news/badges }}
                                 <div class="news-title">{{title}}</div>
                                 <div class="news-description">{{posttime}}</div>
+                                {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
                             </div>
                         </a>
                         {{/feat}}
@@ -250,6 +279,7 @@
                         <a href="{{url}}" class="news-hrow-card">
                             <img class="news-static-bg" src="{{image}}" alt="">
                             <div class="news-static-shade">
+                                {{> block_latest_news/badges }}
                                 <div class="news-title">{{title}}</div>
                                 <div class="news-description">{{posttime}}</div>
                             </div>
@@ -285,8 +315,10 @@
                                     <img class="news-static-bg" src="{{image}}" alt="">
                                     <div class="news-static-shade">
                                         {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
+                                        {{> block_latest_news/badges }}
                                         <div class="news-title news-slhl-title">{{title}}</div>
                                         <div class="news-description">{{posttime}}</div>
+                                        {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
                                     </div>
                                 </a>
                             </div>
@@ -340,8 +372,10 @@
                         <a href="{{url}}" class="news-row news-row--overlay">
                             <img class="news-thumb-bg img-fluid" src="{{image}}" alt="">
                             <div class="news-overlay">
+                                {{> block_latest_news/badges }}
                                 <div class="news-title">{{title}}</div>
                                 <div class="news-description">{{posttime}}</div>
+                                {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
                                 <div class="news-time">{{userfullname}}</div>
                             </div>
                         </a>
@@ -351,8 +385,10 @@
                             <img class="news-thumb-bg img-fluid" src="{{image}}" alt="">
                             <div class="news-card-overlay">
                                 {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
+                                {{> block_latest_news/badges }}
                                 <div class="news-title">{{title}}</div>
                                 <div class="news-description">{{posttime}}</div>
+                                {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
                             </div>
                         </a>
                         {{/is_card}}
@@ -363,8 +399,10 @@
                             </div>
                             <div class="news-hero-text">
                                 {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
+                                {{> block_latest_news/badges }}
                                 <div class="news-title">{{title}}</div>
                                 <div class="news-description">{{posttime}}</div>
+                                {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
                             </div>
                         </a>
                         {{/is_hero}}
@@ -400,5 +438,8 @@
             {{> block_latest_news/motion_controls }}
             {{/is_static}}
         {{/noitems}}
+        {{#viewallurl}}
+        <div class="news-viewall"><a href="{{viewallurl}}">{{#str}}viewall, block_latest_news{{/str}}</a></div>
+        {{/viewallurl}}
     </div>
 </div>
