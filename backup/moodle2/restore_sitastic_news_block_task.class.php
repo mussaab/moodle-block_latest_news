@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Restore task for the Latest News block.
+ * Restore task for the Sitastic News block.
  *
- * @package     block_latest_news
+ * @package     block_sitastic_news
  * @copyright   2025 Mossaab Mohamed Ali <mosab@mussaab.com>
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -25,11 +25,11 @@
 /**
  * Removes choices that mean something else on another site.
  *
- * @package     block_latest_news
+ * @package     block_sitastic_news
  * @copyright   2025 Mossaab Mohamed Ali <mosab@mussaab.com>
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class restore_latest_news_block_task extends restore_block_task {
+class restore_sitastic_news_block_task extends restore_block_task {
     /**
      * No settings of its own.
      */
@@ -99,7 +99,7 @@ class restore_latest_news_block_task extends restore_block_task {
         $config->courses = in_array((int)$this->get_old_courseid(), $courses, true) ? [(int)$this->get_courseid()] : [];
         $config->categories = [];
         // Without a tag the block would show every blog post, so it shows none until somebody chooses again.
-        $config->blog_tag = empty($config->blog_tag) ? '' : \block_latest_news\blog_posts_helper::TAG_LOST;
+        $config->blog_tag = empty($config->blog_tag) ? '' : \block_sitastic_news\blog_posts_helper::TAG_LOST;
         $DB->set_field('block_instances', 'configdata', base64_encode(serialize($config)), ['id' => $blockid]);
     }
 }

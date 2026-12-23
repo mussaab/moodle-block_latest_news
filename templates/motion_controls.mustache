@@ -15,22 +15,22 @@
     along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 }}
 {{!
-    @template block_latest_news/motion_controls
+    @template block_sitastic_news/motion_controls
 
-    Buttons that stop, start and step through moving news. Hidden until block_latest_news/motion-controls has connected them.
+    Buttons that stop, start and step through moving news. Hidden until block_sitastic_news/motion-controls has connected them.
 
     Example context (json):
     {}
 }}
 <div class="news-controls" hidden>
-    <button type="button" class="news-control news-control--previous" data-action="previous" aria-label="{{#str}}previousitem, block_latest_news{{/str}}" title="{{#str}}previousitem, block_latest_news{{/str}}">
+    <button type="button" class="news-control news-control--previous" data-action="previous" aria-label="{{#str}}previousitem, block_sitastic_news{{/str}}" title="{{#str}}previousitem, block_sitastic_news{{/str}}">
         <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M11 2 5 8l6 6"></path></svg>
     </button>
-    <button type="button" class="news-control news-control--toggle" data-action="toggle" aria-label="{{#str}}pausemotion, block_latest_news{{/str}}" data-label-pause="{{#str}}pausemotion, block_latest_news{{/str}}" data-label-play="{{#str}}playmotion, block_latest_news{{/str}}">
+    <button type="button" class="news-control news-control--toggle" data-action="toggle" aria-label="{{#str}}pausemotion, block_sitastic_news{{/str}}" data-label-pause="{{#str}}pausemotion, block_sitastic_news{{/str}}" data-label-play="{{#str}}playmotion, block_sitastic_news{{/str}}">
         <svg class="news-control-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 3v10M11 3v10"></path></svg>
         <svg class="news-control-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 3v10l8-5z"></path></svg>
     </button>
-    <button type="button" class="news-control news-control--next" data-action="next" aria-label="{{#str}}nextitem, block_latest_news{{/str}}" title="{{#str}}nextitem, block_latest_news{{/str}}">
+    <button type="button" class="news-control news-control--next" data-action="next" aria-label="{{#str}}nextitem, block_sitastic_news{{/str}}" title="{{#str}}nextitem, block_sitastic_news{{/str}}">
         <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m5 2 6 6-6 6"></path></svg>
     </button>
 </div>

@@ -14,16 +14,16 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_latest_news;
+namespace block_sitastic_news;
 
 use stdClass;
 use moodle_url;
 use context_module;
 
 /**
- * Fetches news forum discussions shaped for the latest_news mustache template.
+ * Fetches news forum discussions shaped for the sitastic_news mustache template.
  *
- * @package     block_latest_news
+ * @package     block_sitastic_news
  * @copyright   2025 Mossaab Mohamed Ali <mosab@mussaab.com>
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

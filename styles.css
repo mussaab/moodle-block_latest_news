@@ -1,5 +1,5 @@
 /* Block settings form. The styles of the block itself are in css/style.css, which is shared with other plugins. */
-.block-latest-news-transitions {
+.block-sitastic-news-transitions {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
     gap: 10px;
@@ -8,12 +8,12 @@
 }
 
 /* Lets the gallery shrink with the settings pop-up. */
-.form-control-static:has(> .block-latest-news-transitions) {
+.form-control-static:has(> .block-sitastic-news-transitions) {
     width: 100%;
     min-width: 0;
 }
 
-.block-latest-news-transition {
+.block-sitastic-news-transition {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -28,36 +28,36 @@
     cursor: pointer;
 }
 
-.block-latest-news-transition:hover {
+.block-sitastic-news-transition:hover {
     border-color: #6a89cc;
 }
 
-.block-latest-news-transition:focus-visible {
+.block-sitastic-news-transition:focus-visible {
     outline: 3px solid #4a69bd;
     outline-offset: 2px;
 }
 
-.block-latest-news-transition.is-selected {
+.block-sitastic-news-transition.is-selected {
     background: #f4f7ff;
     border-color: #4a69bd;
     box-shadow: 0 0 0 3px rgba(74, 105, 189, 0.25);
 }
 
-.block-latest-news-transition img {
+.block-sitastic-news-transition img {
     display: block;
     width: 100%;
     height: auto;
 }
 
-.block-latest-news-transition span {
+.block-sitastic-news-transition span {
     font-size: 0.75rem;
 }
 
-.block-latest-news-colour {
+.block-sitastic-news-colour {
     min-width: 8rem;
 }
 
-.block-latest-news-colour input {
+.block-sitastic-news-colour input {
     width: 2.75rem;
     height: 2.75rem;
     padding: 0;

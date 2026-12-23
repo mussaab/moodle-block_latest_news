@@ -15,7 +15,7 @@
     along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 }}
 {{!
-    @template block_latest_news/colour_pickers
+    @template block_sitastic_news/colour_pickers
 
     Colour pickers in the block settings.
 
@@ -31,7 +31,7 @@
 }}
 <div class="d-flex flex-wrap justify-content-center gap-3 mb-3">
     {{#pickers}}
-    <div class="block-latest-news-colour d-flex flex-column align-items-center">
+    <div class="block-sitastic-news-colour d-flex flex-column align-items-center">
         <label for="id_picker_{{name}}" class="form-label small text-center mb-1">{{label}}</label>
         <input type="color" id="id_picker_{{name}}" class="form-control-color" value="{{value}}" data-colour-for="config_{{name}}">
     </div>

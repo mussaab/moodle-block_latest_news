@@ -1,8 +1,8 @@
-@block @block_latest_news
-Feature: Latest News block
+@block @block_sitastic_news
+Feature: Sitastic News block
   In order to keep up with a course
   As a student
-  I can open announcements from the Latest News block and stop it from moving
+  I can open announcements from the Sitastic News block and stop it from moving
 
   Background:
     Given the following "users" exist:
@@ -27,8 +27,8 @@ Feature: Latest News block
       | user     | forum         | name         | message              |
       | teacher1 | Announcements | Second story | Body of second story |
     And the following "blocks" exist:
-      | blockname   | contextlevel | reference | pagetypepattern | defaultregion |
-      | latest_news | Course       | C1        | course-view-*   | side-pre      |
+      | blockname     | contextlevel | reference | pagetypepattern | defaultregion |
+      | sitastic_news | Course       | C1        | course-view-*   | side-pre      |
 
   Scenario: An announcement in the block opens its own discussion
     When I am on the "Course 1" course page logged in as "student1"

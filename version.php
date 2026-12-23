@@ -17,16 +17,16 @@
 /**
  * Plugin version and other meta-data are defined here.
  *
- * @package     block_latest_news
+ * @package     block_sitastic_news
  * @copyright   2025 Mossaab Mohamed Ali <mosab@mussaab.com>
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->component = 'block_latest_news';
-$plugin->release = '1.1.1';
-$plugin->version = 2026122304;
+$plugin->component = 'block_sitastic_news';
+$plugin->release = '2.0.0';
+$plugin->version = 2026122305;
 $plugin->requires = 2025041400; // Moodle 5.0: the templates use Bootstrap 5.
 $plugin->supported = [500, 503];
 $plugin->maturity = MATURITY_STABLE;

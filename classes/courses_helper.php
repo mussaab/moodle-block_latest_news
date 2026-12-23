@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_latest_news;
+namespace block_sitastic_news;
 
 use stdClass;
 use moodle_url;
@@ -22,14 +22,14 @@ use context_course;
 use core_course_category;
 
 /**
- * Fetches courses shaped for the latest_news mustache template, either by
+ * Fetches courses shaped for the sitastic_news mustache template, either by
  * explicit course id list or by expanding selected category ids. Image
  * selection mirrors announcements_helper / blog_posts_helper:
  *   1) course overviewfiles (the "course image"),
  *   2) first <img> parsed out of the rewritten course summary,
  *   3) plugin's fallback image.
  *
- * @package     block_latest_news
+ * @package     block_sitastic_news
  * @copyright   2025 Mossaab Mohamed Ali <mosab@mussaab.com>
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -213,7 +213,7 @@ class courses_helper {
         $options = [];
         foreach ($DB->get_records_list('course', 'id', $selected, '', 'id, visible, category') as $course) {
             if (!core_course_category::can_view_course_info($course) && !can_access_course($course)) {
-                $options[(int)$course->id] = get_string('hiddencourse', 'block_latest_news', $course->id);
+                $options[(int)$course->id] = get_string('hiddencourse', 'block_sitastic_news', $course->id);
             }
         }
         return $options;
@@ -234,7 +234,7 @@ class courses_helper {
         $missing = array_diff(array_map('intval', $selected), array_keys($options));
         if ($missing) {
             foreach ($DB->get_records_list('course_categories', 'id', $missing, '', 'id') as $category) {
-                $options[(int)$category->id] = get_string('hiddencategory', 'block_latest_news', $category->id);
+                $options[(int)$category->id] = get_string('hiddencategory', 'block_sitastic_news', $category->id);
             }
         }
         return $options;

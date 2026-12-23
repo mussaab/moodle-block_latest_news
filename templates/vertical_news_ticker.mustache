@@ -15,7 +15,7 @@
     along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 }}
 {{!
-    @template block_latest_news/vertical_news_ticker
+    @template block_sitastic_news/vertical_news_ticker
 
     The block content. One of the is_* flags selects the layout.
 
@@ -81,7 +81,7 @@
                         <img class="news-static-img" src="{{image}}" alt="">
                         <div class="news-static-body">
                             {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
-                            {{> block_latest_news/badges }}
+                            {{> block_sitastic_news/badges }}
                             <div class="news-title">{{title}}</div>
                             <div class="news-description">{{posttime}}</div>
                             {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
@@ -97,7 +97,7 @@
                         <img class="news-static-bg" src="{{image}}" alt="">
                         <div class="news-static-shade">
                             {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
-                            {{> block_latest_news/badges }}
+                            {{> block_sitastic_news/badges }}
                             <div class="news-title">{{title}}</div>
                             <div class="news-description">{{posttime}}</div>
                             {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
@@ -113,7 +113,7 @@
                         <img class="news-list-thumb" src="{{image}}" alt="">
                         <div class="news-list-text">
                             {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
-                            {{> block_latest_news/badges }}
+                            {{> block_sitastic_news/badges }}
                             <div class="news-title">{{title}}</div>
                             <div class="news-description">{{posttime}}</div>
                             {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
@@ -128,7 +128,7 @@
                     <a href="{{url}}" class="news-num-row">
                         <span class="news-num">{{number}}</span>
                         <div class="news-num-text">
-                            {{> block_latest_news/badges }}
+                            {{> block_sitastic_news/badges }}
                             <div class="news-title">{{title}}</div>
                             <div class="news-description">{{posttime}}{{#userfullname}} · {{userfullname}}{{/userfullname}}</div>
                             {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
@@ -145,7 +145,7 @@
                             <img class="news-static-bg" src="{{image}}" alt="">
                             <div class="news-static-shade">
                                 {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
-                                {{> block_latest_news/badges }}
+                                {{> block_sitastic_news/badges }}
                                 <div class="news-title">{{title}}</div>
                                 <div class="news-description">{{posttime}}</div>
                                 {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
@@ -157,7 +157,7 @@
                             <a href="{{url}}" class="news-mosaic-tile">
                                 <img class="news-static-bg" src="{{image}}" alt="">
                                 <div class="news-static-shade">
-                                    {{> block_latest_news/badges }}
+                                    {{> block_sitastic_news/badges }}
                                     <div class="news-title">{{title}}</div>
                                     <div class="news-description">{{posttime}}</div>
                                 </div>
@@ -170,7 +170,7 @@
                         <a href="{{url}}" class="news-card-static">
                             <img class="news-static-img" src="{{image}}" alt="">
                             <div class="news-static-body">
-                                {{> block_latest_news/badges }}
+                                {{> block_sitastic_news/badges }}
                                 <div class="news-title">{{title}}</div>
                                 <div class="news-description">{{posttime}}</div>
                             </div>
@@ -187,7 +187,7 @@
                             <img class="news-static-img" src="{{image}}" alt="">
                             <div class="news-static-body">
                                 {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
-                                {{> block_latest_news/badges }}
+                                {{> block_sitastic_news/badges }}
                                 <div class="news-title news-lead-title">{{title}}</div>
                                 <div class="news-description">{{posttime}}</div>
                                 {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
@@ -199,7 +199,7 @@
                             <a href="{{url}}" class="news-lead-row">
                                 <img class="news-lead-thumb" src="{{image}}" alt="">
                                 <div class="news-list-text">
-                                    {{> block_latest_news/badges }}
+                                    {{> block_sitastic_news/badges }}
                                     <div class="news-title">{{title}}</div>
                                     <div class="news-description">{{posttime}}</div>
                                 </div>
@@ -216,11 +216,11 @@
                         <div class="news-spot-img"><img src="{{image}}" alt=""></div>
                         <div class="news-spot-body">
                             {{#userfullname}}<span class="news-spot-label">{{userfullname}}</span>{{/userfullname}}
-                            {{> block_latest_news/badges }}
+                            {{> block_sitastic_news/badges }}
                             <div class="news-title news-spot-title">{{title}}</div>
                             <div class="news-description">{{posttime}}</div>
                             {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
-                            <span class="news-spot-btn">{{#str}}spotlightbutton, block_latest_news{{/str}}</span>
+                            <span class="news-spot-btn">{{#str}}spotlightbutton, block_sitastic_news{{/str}}</span>
                         </div>
                     </a>
                     {{/spot}}
@@ -231,7 +231,7 @@
                     {{#items}}
                     <a href="{{url}}" class="news-tl-item">
                         <span class="news-tl-dot"></span>
-                        {{> block_latest_news/badges }}
+                        {{> block_sitastic_news/badges }}
                         <div class="news-title">{{title}}</div>
                         <div class="news-description">{{posttime}}{{#userfullname}} · {{userfullname}}{{/userfullname}}</div>
                         {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
@@ -244,7 +244,7 @@
                     {{#items}}
                     <a href="{{url}}" class="news-tt-item">
                         <div class="news-tt-text">
-                            {{> block_latest_news/badges }}
+                            {{> block_sitastic_news/badges }}
                             <div class="news-title">{{title}}</div>
                             <div class="news-description">{{posttime}}</div>
                             {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
@@ -262,7 +262,7 @@
                             <img class="news-static-bg" src="{{image}}" alt="">
                             <div class="news-static-shade">
                                 {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
-                                {{> block_latest_news/badges }}
+                                {{> block_sitastic_news/badges }}
                                 <div class="news-title">{{title}}</div>
                                 <div class="news-description">{{posttime}}</div>
                                 {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
@@ -279,7 +279,7 @@
                         <a href="{{url}}" class="news-hrow-card">
                             <img class="news-static-bg" src="{{image}}" alt="">
                             <div class="news-static-shade">
-                                {{> block_latest_news/badges }}
+                                {{> block_sitastic_news/badges }}
                                 <div class="news-title">{{title}}</div>
                                 <div class="news-description">{{posttime}}</div>
                             </div>
@@ -296,10 +296,10 @@
                             <div class="news-tbar-group" aria-hidden="true">{{#items}}<a href="{{url}}" class="news-tbar-item" tabindex="-1">{{title}}</a>{{/items}}</div>
                         </div>
                     </div>
-                    {{> block_latest_news/motion_controls }}
+                    {{> block_sitastic_news/motion_controls }}
                 </div>
                 {{#js}}
-                require(['block_latest_news/motion-controls'], function(controls) {
+                require(['block_sitastic_news/motion-controls'], function(controls) {
                     controls.initTickerBar('news-tbar-{{uniqid}}');
                 });
                 {{/js}}
@@ -315,7 +315,7 @@
                                     <img class="news-static-bg" src="{{image}}" alt="">
                                     <div class="news-static-shade">
                                         {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
-                                        {{> block_latest_news/badges }}
+                                        {{> block_sitastic_news/badges }}
                                         <div class="news-title news-slhl-title">{{title}}</div>
                                         <div class="news-description">{{posttime}}</div>
                                         {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
@@ -336,10 +336,10 @@
                             {{/items}}
                         </div>
                     </div>
-                    {{> block_latest_news/motion_controls }}
+                    {{> block_sitastic_news/motion_controls }}
                 </div>
                 {{#js}}
-                require(['block_latest_news/motion-controls'], function(controls) {
+                require(['block_sitastic_news/motion-controls'], function(controls) {
                     controls.initCarousel('news-slhl-{{uniqid}}');
                 });
                 {{/js}}
@@ -372,7 +372,7 @@
                         <a href="{{url}}" class="news-row news-row--overlay">
                             <img class="news-thumb-bg img-fluid" src="{{image}}" alt="">
                             <div class="news-overlay">
-                                {{> block_latest_news/badges }}
+                                {{> block_sitastic_news/badges }}
                                 <div class="news-title">{{title}}</div>
                                 <div class="news-description">{{posttime}}</div>
                                 {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
@@ -385,7 +385,7 @@
                             <img class="news-thumb-bg img-fluid" src="{{image}}" alt="">
                             <div class="news-card-overlay">
                                 {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
-                                {{> block_latest_news/badges }}
+                                {{> block_sitastic_news/badges }}
                                 <div class="news-title">{{title}}</div>
                                 <div class="news-description">{{posttime}}</div>
                                 {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
@@ -399,7 +399,7 @@
                             </div>
                             <div class="news-hero-text">
                                 {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
-                                {{> block_latest_news/badges }}
+                                {{> block_sitastic_news/badges }}
                                 <div class="news-title">{{title}}</div>
                                 <div class="news-description">{{posttime}}</div>
                                 {{#summary}}<div class="news-summary">{{summary}}</div>{{/summary}}
@@ -435,11 +435,11 @@
                 </div>
             </div>
             {{/is_hero}}
-            {{> block_latest_news/motion_controls }}
+            {{> block_sitastic_news/motion_controls }}
             {{/is_static}}
         {{/noitems}}
         {{#viewallurl}}
-        <div class="news-viewall"><a href="{{viewallurl}}">{{#str}}viewall, block_latest_news{{/str}}</a></div>
+        <div class="news-viewall"><a href="{{viewallurl}}">{{#str}}viewall, block_sitastic_news{{/str}}</a></div>
         {{/viewallurl}}
     </div>
 </div>

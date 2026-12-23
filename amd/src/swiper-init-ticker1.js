@@ -14,13 +14,13 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Starts Swiper on every Latest News block on the page.
+ * Starts Swiper on every Sitastic News block on the page.
  *
- * @module      block_latest_news/swiper-init-ticker1
+ * @module      block_sitastic_news/swiper-init-ticker1
  * @copyright   2025 Mossaab Mohamed Ali <mosab@mussaab.com>
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-define(['block_latest_news/motion-controls'], function(MotionControls) {
+define(['block_sitastic_news/motion-controls'], function(MotionControls) {
 
     // Swiper options that differ from a plain horizontal slide. The structure of the other views comes from the
     // template and CSS.

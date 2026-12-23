@@ -17,7 +17,7 @@
 /**
  * Plugin strings are defined here.
  *
- * @package     block_latest_news
+ * @package     block_sitastic_news
  * @category    string
  * @copyright   2025 Mossaab Mohamed Ali <mosab@mussaab.com>
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -45,6 +45,7 @@ $string['coursesmode'] = 'Select by';
 $string['coursesmode_category'] = 'Category';
 $string['coursesmode_course'] = 'Course';
 $string['coursesmode_help'] = 'Choose how you want to pick the courses to display. "Course" lets you pick individual courses by name. "Category" lets you pick whole categories — every visible course inside the selected categories (and their subcategories) is then shown.';
+$string['defaulttitle'] = 'Latest News';
 $string['display_announcements_option'] = 'Latest Announcements';
 $string['display_author_setting'] = 'Display Author';
 $string['display_author_setting_help'] = 'Show the name of the person who wrote each announcement or blog post. For courses, the course category is shown instead.';
@@ -63,8 +64,6 @@ $string['imageheight'] = 'Image height';
 $string['imageheight_help'] = 'Height of each announcement image in pixels. Leave blank to use the transition\'s own default — Slide / Ticker / Fade default to 50, the 3-D effects (Cube, Coverflow, Flip, Cards, Creative) default to 200, Magazine to 220, Hero to 600, Overlay and Image only to 240. Type any number from 30 to 2000 to override. For Hero this value caps the maximum image size, so a smaller value scales the image down while leaving it at its natural aspect ratio.';
 $string['imagetextratio'] = 'Image / text column ratio';
 $string['imagetextratio_help'] = 'Bootstrap 12-column split between the image and the text inside each slide. 6:6 is even, 4:8 gives more room to text, 3:9 maximises text space. Only applies to Coverflow, Flip, Cards and Creative, which show a large image beside the text.';
-$string['latest_news:addinstance'] = 'Add a new Latest News block';
-$string['latest_news:myaddinstance'] = 'Add a new Latest News block to the Dashboard';
 $string['newdays'] = 'Mark as new for';
 $string['newdays_help'] = 'Items published within this time get a "New" label. Editing an item does not make it new again. Not shown in the small sliders, the tickers, Text only and Image only.';
 $string['nextitem'] = 'Next news item';
@@ -77,15 +76,17 @@ $string['pausemotion'] = 'Pause moving news';
 $string['pinnedfirst'] = 'Pinned announcements first';
 $string['pinnedfirst_help'] = 'Shows announcements that are pinned in the forum before the others, with a "Pinned" label.';
 $string['playmotion'] = 'Play moving news';
-$string['pluginname'] = 'Latest News';
+$string['pluginname'] = 'Sitastic News';
 $string['previousitem'] = 'Previous news item';
-$string['privacy:metadata'] = 'The Latest News block shows announcements, blog posts and courses that are stored by other parts of Moodle. It only stores the settings of each block, and no personal data.';
+$string['privacy:metadata'] = 'The Sitastic News block shows announcements, blog posts and courses that are stored by other parts of Moodle. It only stores the settings of each block, and no personal data.';
 $string['selectcategories'] = 'Categories';
 $string['selectcategories_help'] = 'Start typing to search for categories. Click a category to add it to the selection — every visible course inside that category (and its subcategories) will be shown. Click the × on a chip to remove it.';
 $string['selectcategories_placeholder'] = 'No categories selected';
 $string['selectcourses'] = 'Courses';
 $string['selectcourses_help'] = 'Start typing to search for courses. Click a course to add it to the selection — selected courses appear as removable chips. Click the × on a chip to remove it.';
 $string['selectcourses_placeholder'] = 'No courses selected';
+$string['sitastic_news:addinstance'] = 'Add a new Sitastic News block';
+$string['sitastic_news:myaddinstance'] = 'Add a new Sitastic News block to the Dashboard';
 $string['sizeoutofrange'] = 'Enter a number from {$a->min} to {$a->max}, or leave this blank for the normal size.';
 $string['slidesperview'] = 'Slides visible at once';
 $string['slidesperview_help'] = 'How many news items to show on screen at the same time. Only the Slide, Ticker and Magazine transitions support more than one visible slide; for any other transition this setting is disabled and falls back to 1.';
