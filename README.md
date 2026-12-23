@@ -25,7 +25,7 @@ Moodle 5.0 or later.
 
 ## Using the block ##
 
-See the [illustrated user guide](https://github.com/mussaab/moodle-block_latest_news/wiki). In short:
+See the [illustrated user guide](https://github.com/mussaab/moodle-block_sitastic_news/wiki). In short:
 
 1. Turn editing on, open the block drawer and add **Sitastic News**.
 2. Open **Configure Latest News block** from the block's menu.
