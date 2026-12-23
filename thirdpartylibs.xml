@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<libraries>
+    <library>
+        <name>Swiper</name>
+        <version>11.2.10</version>
+        <license>MIT</license>
+        <licenseversion></licenseversion>
+        <url>https://swiperjs.com/</url>
+        <repository>https://github.com/nolimits4web/swiper</repository>
+        <location>js/swiper-bundle.min.js</location>
+        <description>Modern mobile touch slider with hardware-accelerated transitions and multiple effects (slide, fade, cube, coverflow, flip, cards, creative).</description>
+    </library>
+    <library>
+        <name>Swiper</name>
+        <version>11.2.10</version>
+        <license>MIT</license>
+        <licenseversion></licenseversion>
+        <url>https://swiperjs.com/</url>
+        <repository>https://github.com/nolimits4web/swiper</repository>
+        <location>css/swiper-bundle.min.css</location>
+        <description>Modern mobile touch slider with hardware-accelerated transitions and multiple effects (slide, fade, cube, coverflow, flip, cards, creative).</description>
+    </library>
+</libraries>

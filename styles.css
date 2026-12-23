@@ -1,0 +1,67 @@
+/* Block settings form. The styles of the block itself are in css/style.css, which is shared with other plugins. */
+.block-latest-news-transitions {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px;
+    width: 100%;
+    max-width: 760px;
+}
+
+/* Lets the gallery shrink with the settings pop-up. */
+.form-control-static:has(> .block-latest-news-transitions) {
+    width: 100%;
+    min-width: 0;
+}
+
+.block-latest-news-transition {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px;
+    color: #2c3e50;
+    line-height: 1.25;
+    text-align: center;
+    background: #fff;
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.block-latest-news-transition:hover {
+    border-color: #6a89cc;
+}
+
+.block-latest-news-transition:focus-visible {
+    outline: 3px solid #4a69bd;
+    outline-offset: 2px;
+}
+
+.block-latest-news-transition.is-selected {
+    background: #f4f7ff;
+    border-color: #4a69bd;
+    box-shadow: 0 0 0 3px rgba(74, 105, 189, 0.25);
+}
+
+.block-latest-news-transition img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.block-latest-news-transition span {
+    font-size: 0.75rem;
+}
+
+.block-latest-news-colour {
+    min-width: 8rem;
+}
+
+.block-latest-news-colour input {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid #ccc;
+    border-radius: 0.5rem;
+    cursor: pointer;
+}

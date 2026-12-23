@@ -1,0 +1,404 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template block_latest_news/vertical_news_ticker
+
+    The block content. One of the is_* flags selects the layout.
+
+    Context variables required for this template:
+    * items - Array of news items with title, url, image, posttime and userfullname.
+    * noitems - Whether there is nothing to show; noitemsmessage is shown instead.
+    * layout, transition - The selected layout.
+    * textcolor, bgcolor, color1, color2, textbg, fontsize, imageheight - Appearance.
+
+    Example context (json):
+    {
+        "blocktitle": "Latest News",
+        "textcolor": "#2c3e50",
+        "bgcolor": "#ffffff",
+        "color1": "#4a69bd",
+        "color2": "#6a89cc",
+        "textbg": "rgba(74,105,189,0)",
+        "fontsize": 100,
+        "imageheight": 56,
+        "noitems": false,
+        "is_static": true,
+        "is_list": true,
+        "layout": "list",
+        "transition": "list",
+        "items": [
+            {
+                "title": "Welcome",
+                "url": "https://example.com/mod/forum/discuss.php?d=1",
+                "image": "https://example.com/image.png",
+                "posttime": "1 January 2026, 9:00 AM",
+                "userfullname": "Teacher One"
+            }
+        ]
+    }
+}}
+<div class="news-block"
+     style="--news-text-color: {{textcolor}}; --news-bg-color: {{bgcolor}}; --news-color-1: {{color1}}; --news-color-2: {{color2}}; --news-text-bg: {{textbg}}; --news-font-size: {{fontsize}}%;">
+    <div class="news-container">
+        {{#blocktitle}}
+        <div class="news-header">
+            <span class="news-icon" aria-hidden="true">🆕</span>
+            <span>{{blocktitle}}</span>
+        </div>
+        {{/blocktitle}}
+
+        {{#noitems}}
+            <div class="p-3 text-center text-muted">{{noitemsmessage}}</div>
+        {{/noitems}}
+        {{^noitems}}
+            {{#is_static}}
+            <div class="news-static news-static--{{layout}}"
+                 style="--image-height: {{imageheight}}px;">
+                {{#is_grid}}
+                <div class="news-static-pad news-static-grid" style="--news-columns: {{columns}};">
+                    {{#items}}
+                    <a href="{{url}}" class="news-card-static">
+                        <img class="news-static-img" src="{{image}}" alt="">
+                        <div class="news-static-body">
+                            {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
+                            <div class="news-title">{{title}}</div>
+                            <div class="news-description">{{posttime}}</div>
+                        </div>
+                    </a>
+                    {{/items}}
+                </div>
+                {{/is_grid}}
+                {{#is_overlaygrid}}
+                <div class="news-static-pad news-static-grid" style="--news-columns: {{columns}};">
+                    {{#items}}
+                    <a href="{{url}}" class="news-card-overlay-static">
+                        <img class="news-static-bg" src="{{image}}" alt="">
+                        <div class="news-static-shade">
+                            {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
+                            <div class="news-title">{{title}}</div>
+                            <div class="news-description">{{posttime}}</div>
+                        </div>
+                    </a>
+                    {{/items}}
+                </div>
+                {{/is_overlaygrid}}
+                {{#is_list}}
+                <div class="news-static-pad news-static-list">
+                    {{#items}}
+                    <a href="{{url}}" class="news-list-row">
+                        <img class="news-list-thumb" src="{{image}}" alt="">
+                        <div class="news-list-text">
+                            {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
+                            <div class="news-title">{{title}}</div>
+                            <div class="news-description">{{posttime}}</div>
+                        </div>
+                    </a>
+                    {{/items}}
+                </div>
+                {{/is_list}}
+                {{#is_numbered}}
+                <div class="news-static-pad news-static-numbered">
+                    {{#items}}
+                    <a href="{{url}}" class="news-num-row">
+                        <span class="news-num">{{number}}</span>
+                        <div class="news-num-text">
+                            <div class="news-title">{{title}}</div>
+                            <div class="news-description">{{posttime}}{{#userfullname}} · {{userfullname}}{{/userfullname}}</div>
+                        </div>
+                    </a>
+                    {{/items}}
+                </div>
+                {{/is_numbered}}
+                {{#is_mosaic}}
+                <div class="news-static-pad">
+                    <div class="news-mosaic-top">
+                        {{#mosaic_big}}
+                        <a href="{{url}}" class="news-mosaic-tile news-mosaic-big">
+                            <img class="news-static-bg" src="{{image}}" alt="">
+                            <div class="news-static-shade">
+                                {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
+                                <div class="news-title">{{title}}</div>
+                                <div class="news-description">{{posttime}}</div>
+                            </div>
+                        </a>
+                        {{/mosaic_big}}
+                        <div class="news-mosaic-side">
+                            {{#mosaic_side}}
+                            <a href="{{url}}" class="news-mosaic-tile">
+                                <img class="news-static-bg" src="{{image}}" alt="">
+                                <div class="news-static-shade">
+                                    <div class="news-title">{{title}}</div>
+                                    <div class="news-description">{{posttime}}</div>
+                                </div>
+                            </a>
+                            {{/mosaic_side}}
+                        </div>
+                    </div>
+                    <div class="news-mosaic-bottom">
+                        {{#mosaic_small}}
+                        <a href="{{url}}" class="news-card-static">
+                            <img class="news-static-img" src="{{image}}" alt="">
+                            <div class="news-static-body">
+                                <div class="news-title">{{title}}</div>
+                                <div class="news-description">{{posttime}}</div>
+                            </div>
+                        </a>
+                        {{/mosaic_small}}
+                    </div>
+                </div>
+                {{/is_mosaic}}
+                {{#is_leadlist}}
+                <div class="news-static-pad">
+                    <div class="news-lead-grid">
+                        {{#lead}}
+                        <a href="{{url}}" class="news-lead-main">
+                            <img class="news-static-img" src="{{image}}" alt="">
+                            <div class="news-static-body">
+                                {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
+                                <div class="news-title news-lead-title">{{title}}</div>
+                                <div class="news-description">{{posttime}}</div>
+                            </div>
+                        </a>
+                        {{/lead}}
+                        <div class="news-lead-list">
+                            {{#rest}}
+                            <a href="{{url}}" class="news-lead-row">
+                                <img class="news-lead-thumb" src="{{image}}" alt="">
+                                <div class="news-list-text">
+                                    <div class="news-title">{{title}}</div>
+                                    <div class="news-description">{{posttime}}</div>
+                                </div>
+                            </a>
+                            {{/rest}}
+                        </div>
+                    </div>
+                </div>
+                {{/is_leadlist}}
+                {{#is_spotlight}}
+                <div class="news-static-pad">
+                    {{#spot}}
+                    <a href="{{url}}" class="news-spot">
+                        <div class="news-spot-img"><img src="{{image}}" alt=""></div>
+                        <div class="news-spot-body">
+                            {{#userfullname}}<span class="news-spot-label">{{userfullname}}</span>{{/userfullname}}
+                            <div class="news-title news-spot-title">{{title}}</div>
+                            <div class="news-description">{{posttime}}</div>
+                            <span class="news-spot-btn">{{#str}}spotlightbutton, block_latest_news{{/str}}</span>
+                        </div>
+                    </a>
+                    {{/spot}}
+                </div>
+                {{/is_spotlight}}
+                {{#is_timeline}}
+                <div class="news-static-pad news-timeline">
+                    {{#items}}
+                    <a href="{{url}}" class="news-tl-item">
+                        <span class="news-tl-dot"></span>
+                        <div class="news-title">{{title}}</div>
+                        <div class="news-description">{{posttime}}{{#userfullname}} · {{userfullname}}{{/userfullname}}</div>
+                    </a>
+                    {{/items}}
+                </div>
+                {{/is_timeline}}
+                {{#is_titlethumb}}
+                <div class="news-static-pad news-tt-grid">
+                    {{#items}}
+                    <a href="{{url}}" class="news-tt-item">
+                        <div class="news-tt-text">
+                            <div class="news-title">{{title}}</div>
+                            <div class="news-description">{{posttime}}</div>
+                        </div>
+                        <img class="news-tt-thumb" src="{{image}}" alt="">
+                    </a>
+                    {{/items}}
+                </div>
+                {{/is_titlethumb}}
+                {{#is_featured}}
+                <div class="news-static-pad">
+                    <div class="news-feat news-feat--{{featvariant}}">
+                        {{#feat}}
+                        <a href="{{url}}" class="news-mosaic-tile news-feat-{{slot}}">
+                            <img class="news-static-bg" src="{{image}}" alt="">
+                            <div class="news-static-shade">
+                                {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
+                                <div class="news-title">{{title}}</div>
+                                <div class="news-description">{{posttime}}</div>
+                            </div>
+                        </a>
+                        {{/feat}}
+                    </div>
+                </div>
+                {{/is_featured}}
+                {{#is_hrow}}
+                <div class="news-static-pad news-hrow-wrap news-hrow-wrap--{{layout}}">
+                    <div class="news-hrow news-hrow--{{layout}}" tabindex="0">
+                        {{#items}}
+                        <a href="{{url}}" class="news-hrow-card">
+                            <img class="news-static-bg" src="{{image}}" alt="">
+                            <div class="news-static-shade">
+                                <div class="news-title">{{title}}</div>
+                                <div class="news-description">{{posttime}}</div>
+                            </div>
+                        </a>
+                        {{/items}}
+                    </div>
+                </div>
+                {{/is_hrow}}
+                {{#is_tickerbar}}
+                <div class="news-static-pad">
+                    <div class="news-tbar" id="news-tbar-{{uniqid}}">
+                        <div class="news-tbar-move">
+                            <div class="news-tbar-group">{{#items}}<a href="{{url}}" class="news-tbar-item">{{title}}</a>{{/items}}</div>
+                            <div class="news-tbar-group" aria-hidden="true">{{#items}}<a href="{{url}}" class="news-tbar-item" tabindex="-1">{{title}}</a>{{/items}}</div>
+                        </div>
+                    </div>
+                    {{> block_latest_news/motion_controls }}
+                </div>
+                {{#js}}
+                require(['block_latest_news/motion-controls'], function(controls) {
+                    controls.initTickerBar('news-tbar-{{uniqid}}');
+                });
+                {{/js}}
+                {{/is_tickerbar}}
+                {{#is_sliderhl}}
+                <div class="news-static-pad">
+                    {{! Bootstrap's own carousel: the headline list is its indicator list. motion-controls runs the autoplay, so it can be paused. }}
+                    <div id="news-slhl-{{uniqid}}" class="carousel slide news-slhl">
+                        <div class="carousel-inner">
+                            {{#items}}
+                            <div class="carousel-item{{#first}} active{{/first}}">
+                                <a href="{{url}}" class="news-mosaic-tile news-slhl-slide">
+                                    <img class="news-static-bg" src="{{image}}" alt="">
+                                    <div class="news-static-shade">
+                                        {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
+                                        <div class="news-title news-slhl-title">{{title}}</div>
+                                        <div class="news-description">{{posttime}}</div>
+                                    </div>
+                                </a>
+                            </div>
+                            {{/items}}
+                        </div>
+                        <div class="carousel-indicators news-slhl-list">
+                            {{#items}}
+                            <button type="button" class="news-slhl-item{{#first}} active{{/first}}" data-bs-target="#news-slhl-{{uniqid}}" data-bs-slide-to="{{idx}}"{{#first}} aria-current="true"{{/first}} aria-label="{{title}}">
+                                <span class="news-num">{{number}}</span>
+                                <span class="news-slhl-text">
+                                    <span class="news-title">{{title}}</span>
+                                    <span class="news-description">{{posttime}}</span>
+                                </span>
+                            </button>
+                            {{/items}}
+                        </div>
+                    </div>
+                    {{> block_latest_news/motion_controls }}
+                </div>
+                {{#js}}
+                require(['block_latest_news/motion-controls'], function(controls) {
+                    controls.initCarousel('news-slhl-{{uniqid}}');
+                });
+                {{/js}}
+                {{/is_sliderhl}}
+            </div>
+            {{/is_static}}
+            {{^is_static}}
+            <div id="news-ticker-{{uniqid}}"
+                 class="swiper news-ticker news-layout--{{layout}}"
+                 style="--slides-per-view: {{slidesperview}}; --news-image-col: {{imagecol}}; --image-height: {{imageheight}}px;{{#user_set_imageheight}} --image-height-cap: {{imageheight}}px;{{/user_set_imageheight}}"
+                 data-transition="{{transition}}"
+                 data-layout="{{layout}}"
+                 data-slides-per-view="{{slidesperview}}">
+                <div class="swiper-wrapper">
+                    {{#items}}
+                    <div class="swiper-slide">
+                        {{#is_inline}}
+                        <a href="{{url}}" class="row g-0 align-items-center news-row news-row--inline">
+                            <div class="col-{{imagecol}} news-thumb-col">
+                                <img class="news-thumb" src="{{image}}" alt="">
+                            </div>
+                            <div class="col-{{textcol}} news-text-col">
+                                <div class="news-title">{{title}}</div>
+                                <div class="news-description">{{posttime}}</div>
+                                <div class="news-time">{{userfullname}}</div>
+                            </div>
+                        </a>
+                        {{/is_inline}}
+                        {{#is_overlay}}
+                        <a href="{{url}}" class="news-row news-row--overlay">
+                            <img class="news-thumb-bg img-fluid" src="{{image}}" alt="">
+                            <div class="news-overlay">
+                                <div class="news-title">{{title}}</div>
+                                <div class="news-description">{{posttime}}</div>
+                                <div class="news-time">{{userfullname}}</div>
+                            </div>
+                        </a>
+                        {{/is_overlay}}
+                        {{#is_card}}
+                        <a href="{{url}}" class="news-row news-row--card">
+                            <img class="news-thumb-bg img-fluid" src="{{image}}" alt="">
+                            <div class="news-card-overlay">
+                                {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
+                                <div class="news-title">{{title}}</div>
+                                <div class="news-description">{{posttime}}</div>
+                            </div>
+                        </a>
+                        {{/is_card}}
+                        {{#is_hero}}
+                        <a href="{{url}}" class="news-row news-row--hero">
+                            <div class="news-hero-image">
+                                <img class="img-fluid" src="{{image}}" alt="">
+                            </div>
+                            <div class="news-hero-text">
+                                {{#userfullname}}<span class="news-card-badge">{{userfullname}}</span>{{/userfullname}}
+                                <div class="news-title">{{title}}</div>
+                                <div class="news-description">{{posttime}}</div>
+                            </div>
+                        </a>
+                        {{/is_hero}}
+                        {{#is_imageonly}}
+                        <a href="{{url}}" class="news-row news-row--image-only" aria-label="{{title}}">
+                            <img class="news-thumb-bg img-fluid" src="{{image}}" alt="">
+                        </a>
+                        {{/is_imageonly}}
+                        {{#is_textonly}}
+                        <a href="{{url}}" class="news-row news-row--text-only">
+                            <div class="news-text-col">
+                                <div class="news-title">{{title}}</div>
+                                <div class="news-description">{{posttime}}</div>
+                                <div class="news-time">{{userfullname}}</div>
+                            </div>
+                        </a>
+                        {{/is_textonly}}
+                    </div>
+                    {{/items}}
+                </div>
+            </div>
+            {{#is_hero}}
+            <div class="swiper news-thumbs" id="news-thumbs-{{uniqid}}">
+                <div class="swiper-wrapper">
+                    {{#items}}
+                    <div class="swiper-slide news-thumb-slide">
+                        <img class="img-fluid" src="{{image}}" alt="">
+                    </div>
+                    {{/items}}
+                </div>
+            </div>
+            {{/is_hero}}
+            {{> block_latest_news/motion_controls }}
+            {{/is_static}}
+        {{/noitems}}
+    </div>
+</div>

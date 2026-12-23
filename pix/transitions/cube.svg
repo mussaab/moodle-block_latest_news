@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="16" y="6" width="128" height="88" rx="6" stroke="#dee2e6" stroke-dasharray="3 3"/>
+  <!-- isometric cube -->
+  <path d="M60 32 L80 22 L100 32 L100 70 L80 80 L60 70 Z" fill="#e9ecef" stroke="#6a89cc" stroke-width="1.5"/>
+  <path d="M60 32 L80 42 L100 32" stroke="#6a89cc" stroke-width="1.5"/>
+  <path d="M80 42 L80 80" stroke="#6a89cc" stroke-width="1.5"/>
+  <!-- shade left face -->
+  <path d="M60 32 L80 42 L80 80 L60 70 Z" fill="#dde3ee"/>
+  <!-- shade right face -->
+  <path d="M100 32 L80 42 L80 80 L100 70 Z" fill="#f1f3f8"/>
+  <path d="M60 32 L80 22 L100 32 L100 70 L80 80 L60 70 Z" stroke="#6a89cc" stroke-width="1.5"/>
+  <path d="M60 32 L80 42 L100 32" stroke="#6a89cc" stroke-width="1.5"/>
+  <path d="M80 42 L80 80" stroke="#6a89cc" stroke-width="1.5"/>
+  <!-- rotation hint -->
+  <path d="M118 50 Q132 50 132 64 M126 60 L132 64 L130 56" stroke="#4a69bd" stroke-width="2"/>
+</svg>

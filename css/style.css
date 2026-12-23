@@ -1,0 +1,1463 @@
+/* stylelint-disable csstree/validator -- the bundled validator does not know container queries yet. */
+
+.news-block {
+    --news-text-color: #2c3e50;
+    --news-bg-color: #fff;
+    --news-color-1: #4a69bd;
+    --news-color-2: #6a89cc;
+}
+
+.news-block * {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.news-container {
+    background: var(--news-bg-color);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    border: 1px solid color-mix(in srgb, var(--news-color-2) 30%, transparent);
+    font-size: var(--news-font-size, 1em);
+    /* Layouts respond to the width of the block, which may be a narrow sidebar on a wide screen. */
+    container: news / inline-size;
+}
+
+.news-header {
+    background: linear-gradient(to right, var(--news-color-1), var(--news-color-2));
+    padding: 16px 24px;
+    color: #fff;
+    font-weight: bold;
+    font-size: 1.2em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.15);
+}
+
+.news-icon {
+    font-size: 1.2em;
+    animation: news-icon-pulse 1.5s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .news-icon {
+        animation: none;
+    }
+}
+
+@keyframes news-icon-pulse {
+    0%,
+    100% {
+        opacity: 0.5;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+.news-ticker {
+    --image-height: 50px;
+    --slides-per-view: 1;
+    --slide-padding-y: 12px;
+    --slide-height: calc(var(--image-height) + var(--slide-padding-y) * 2);
+    width: 100%;
+    /* Single-slide transitions: container height = one slide height. */
+    height: var(--slide-height);
+    overflow: hidden;
+    position: relative;
+}
+
+/* Layouts with text beside or over the image grow with the font size, so large text is not clipped. */
+.news-ticker.news-layout--inline,
+.news-ticker.news-layout--text-only {
+    --text-height: 1.3em;
+    --slide-height: max(calc(var(--image-height) + var(--slide-padding-y) * 2), calc(var(--text-height) + 16px));
+}
+.news-ticker:is(.news-layout--inline, .news-layout--text-only):has(.news-time:not(:empty)) {
+    --text-height: 2.3em;
+}
+.news-ticker:is(.news-layout--inline, .news-layout--text-only):has(.news-description:not(:empty)) {
+    --text-height: 2.35em;
+}
+.news-ticker:is(.news-layout--inline, .news-layout--text-only):has(.news-description:not(:empty)):has(.news-time:not(:empty)) {
+    --text-height: 3.35em;
+}
+
+/* Vertical slide and ticker stack N slides on top of each other. */
+.news-ticker[data-transition="slide-vertical"],
+.news-ticker[data-transition="ticker-vertical"] {
+    height: calc(var(--slide-height) * var(--slides-per-view));
+}
+
+.news-ticker .swiper-wrapper {
+    height: 100%;
+}
+
+/* Continuous TV-style marquee: linear easing so the motion looks uninterrupted. */
+.news-ticker[data-transition^="ticker-"] .swiper-wrapper {
+    transition-timing-function: linear !important; /* stylelint-disable-line declaration-no-important -- Swiper sets it inline. */
+}
+
+.news-ticker .swiper-slide {
+    display: flex;
+    align-items: stretch;
+    padding: 0 16px;
+    /* Fixed height: all slides are exactly --slide-height tall regardless of
+     image dimensions or text length — no jumping between transitions. */
+    height: var(--slide-height);
+    overflow: hidden;
+    box-sizing: border-box;
+    background: var(--news-bg-color);
+    border-inline-start: 3px solid var(--news-color-1);
+    border-bottom: 1px solid color-mix(in srgb, var(--news-color-2) 18%, transparent);
+}
+
+/* Fade slides inherit the fixed height from the base .swiper-slide rule.
+   No min-height needed; overflow is already hidden on the container. */
+.news-ticker[data-transition="fade-vertical"] .swiper-slide,
+.news-ticker[data-transition="fade-horizontal"] .swiper-slide {
+    min-height: 0;
+}
+
+/* Fade: wrapper fills the fixed ticker height; autoHeight is disabled in JS. */
+.news-ticker[data-transition="fade-vertical"] .swiper-wrapper,
+.news-ticker[data-transition="fade-horizontal"] .swiper-wrapper {
+    height: 100%;
+}
+
+/* Vertical stacking: slides must share the fixed per-slot height. */
+.news-ticker[data-transition="slide-vertical"] .swiper-slide,
+.news-ticker[data-transition="ticker-vertical"] .swiper-slide {
+    height: var(--slide-height);
+    min-height: var(--slide-height);
+}
+
+.news-ticker .swiper-slide:last-child {
+    border-bottom: 0;
+}
+
+.news-ticker .swiper-slide .news-row {
+    text-decoration: none;
+    width: 100%;
+    height: 100%;
+    color: inherit;
+    transition: background 0.3s ease;
+    margin: 0;
+}
+
+.news-ticker .swiper-slide .news-row:hover {
+    background: color-mix(in srgb, var(--news-color-1) 8%, transparent);
+}
+
+.news-thumb-col {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding-inline-end: 12px;
+    overflow: hidden;
+}
+
+.news-thumb {
+    /* Exact square driven by --image-height. The column is sized to match (see
+     inline-layout overrides below) so the image is never clipped or distorted. */
+    width: var(--image-height);
+    height: var(--image-height);
+    object-fit: cover;
+    border-radius: 8px;
+    border: 2px solid var(--news-color-2);
+    display: block;
+    flex-shrink: 0;
+}
+
+/* Inline layout: override Bootstrap col-N widths so the thumb column is always
+   exactly as wide as the thumbnail and the text column fills the rest.
+   This makes --image-height the single control for both thumbnail size and
+   column width, so changing the setting always has a visible effect. */
+.news-ticker .news-row--inline .news-thumb-col {
+    width: calc(var(--image-height) + 12px); /* 12px = padding-inline-end */
+    max-width: calc(var(--image-height) + 12px);
+    flex-shrink: 0;
+}
+
+.news-ticker .news-row--inline .news-text-col {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Effects with a large image beside the text use the configured image / text ratio (Bootstrap's col-N). */
+.news-ticker:is(
+[data-transition="coverflow"],
+[data-transition="flip"],
+[data-transition="cards"],
+[data-transition="creative"]
+) .news-row--inline .news-thumb-col {
+    width: calc(100% * var(--news-image-col) / 12);
+    max-width: none;
+}
+
+/* Cube: full-bleed image background with text centred on top — same technique
+   as slide-vertical. The thumb-col is pulled out of flow (position: absolute)
+   so the text-col can expand to fill the full slide width in front of it. */
+.news-ticker[data-transition="cube"] .news-row--inline {
+    position: relative;
+    overflow: hidden;
+    justify-content: center;
+}
+
+.news-ticker[data-transition="cube"] .news-row--inline > [class*="col-"] {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.news-ticker[data-transition="cube"] .news-row--inline .news-thumb-col {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    flex: none;
+    padding-inline-end: 0;
+    justify-content: center;
+}
+
+.news-ticker[data-transition="cube"] .news-row--inline .news-thumb {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    object-fit: cover;
+    border-radius: 0;
+    border: none;
+}
+
+.news-ticker[data-transition="cube"] .news-row--inline .news-text-col {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    width: 100%;
+    align-items: center;
+    text-align: center;
+}
+
+/* Full-pane transitions (coverflow, flip, cards, creative): expand the
+   inline thumbnail to fill the column width, capped to --image-height. */
+.news-ticker[data-transition="coverflow"] .news-row--inline .news-thumb,
+.news-ticker[data-transition="flip"] .news-row--inline .news-thumb,
+.news-ticker[data-transition="cards"] .news-row--inline .news-thumb,
+.news-ticker[data-transition="creative"] .news-row--inline .news-thumb {
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    max-height: var(--image-height);
+    object-fit: contain;
+    border: 0;
+}
+
+/* Fade transitions: same auto-height block as the default, but the image is
+   capped only when the user explicitly sets a height (--image-height-cap).
+   When left blank the fallback is none so the full image is always visible. */
+
+.news-ticker[data-transition="fade-vertical"] .news-row--inline .news-thumb,
+.news-ticker[data-transition="fade-horizontal"] .news-row--inline .news-thumb {
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    max-height: var(--image-height-cap, none);
+    object-fit: contain;
+    border: 0;
+}
+
+.news-text-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0; /* allow ellipsis inside grid column */
+}
+
+.news-title {
+    font-weight: bold;
+    font-size: 1.05em;
+    color: var(--news-text-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+}
+
+.news-description {
+    font-size: 0.85em;
+    color: var(--news-text-color);
+    opacity: 0.65;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+}
+
+.news-time {
+    color: var(--news-color-1);
+    font-size: 0.8em;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+}
+
+/* Slide (vertical) — image fills the slide as a background layer; text labels
+   float centred in front. The thumb-col is pulled out of normal flow with
+   position:absolute so the text-col can expand to full width on top of it. */
+.news-ticker[data-transition="slide-vertical"] .news-row--inline {
+    position: relative;
+    overflow: hidden;
+    justify-content: center;
+}
+
+.news-ticker[data-transition="slide-vertical"] .news-row--inline > [class*="col-"] {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+/* Image column: absolutely-positioned full-bleed background. */
+.news-ticker[data-transition="slide-vertical"] .news-row--inline .news-thumb-col {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    flex: none;
+    padding-inline-end: 0;
+    justify-content: center;
+}
+
+.news-ticker[data-transition="slide-vertical"] .news-row--inline .news-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0;
+    border: none;
+}
+
+/* Text column: sits in front of the image, centred. */
+.news-ticker[data-transition="slide-vertical"] .news-row--inline .news-text-col {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    width: 100%;
+    align-items: center;
+    text-align: center;
+}
+
+/* Background tint applies to all inline-layout transitions.
+   width:fit-content prevents the background from spanning the full column. */
+.news-ticker .news-row--inline .news-title,
+.news-ticker .news-row--inline .news-description,
+.news-ticker .news-row--inline .news-time {
+    background: var(--news-text-bg);
+    width: fit-content;
+    max-width: 100%;
+}
+
+/* Slide-vertical + Cube: pill shape so the labels float cleanly over the
+   full-bleed image background. Other transitions keep the tint without
+   the horizontal padding that causes a visible gap before the text. */
+.news-ticker[data-transition="slide-vertical"] .news-row--inline .news-title,
+.news-ticker[data-transition="slide-vertical"] .news-row--inline .news-description,
+.news-ticker[data-transition="slide-vertical"] .news-row--inline .news-time,
+.news-ticker[data-transition="cube"] .news-row--inline .news-title,
+.news-ticker[data-transition="cube"] .news-row--inline .news-description,
+.news-ticker[data-transition="cube"] .news-row--inline .news-time {
+    padding: 2px 10px;
+    border-radius: 4px;
+    width: fit-content;
+    max-width: 100%;
+}
+
+/* --- Layout: overlay (full-bleed image + text panel) -----------------
+   The image is in normal flow with Bootstrap's no-upscale img-fluid pattern:
+   max-width 100%, height auto, never stretched beyond its natural size. The
+   slide's height adapts to the image (paired with Swiper's autoHeight in
+   the AMD module), and the text panel is absolute-positioned at the bottom
+   on top of the image. The JS equaliser caps every image to the shortest
+   slide's natural height so the row doesn't jump between slides. */
+.news-ticker.news-layout--overlay {
+    height: auto;
+}
+
+.news-ticker.news-layout--overlay .swiper-slide {
+    padding: 0;
+    border-inline-start: 0;
+    border-bottom: 0;
+    height: auto;
+    min-height: 0;
+}
+
+.news-ticker .news-row--overlay {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    overflow: hidden;
+}
+
+.news-ticker .news-row--overlay .news-thumb-bg {
+    position: relative;
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: var(--image-height-cap);
+    border-radius: 0;
+    border: 0;
+    z-index: 0;
+}
+
+/* Text sits inside a centered, rounded "block" with a semi-transparent dark
+   backdrop, hovering near the bottom of the image. */
+.news-ticker .news-row--overlay .news-overlay {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 86%;
+    padding: 14px 22px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    border-radius: 8px;
+    text-align: center;
+    backdrop-filter: blur(2px);
+    z-index: 1;
+}
+
+.news-ticker .news-row--overlay .news-title {
+    color: #fff;
+    white-space: normal;
+    text-shadow: none;
+}
+
+.news-ticker .news-row--overlay .news-description {
+    color: rgba(255, 255, 255, 0.85);
+    text-shadow: none;
+}
+
+.news-ticker .news-row--overlay .news-time {
+    color: rgba(255, 255, 255, 0.9);
+    text-shadow: none;
+}
+
+/* --- Layout: card (magazine-style) ---------------------------------- */
+/* Image fills the card; title + category badge overlay at the bottom.
+   Multiple cards in a row are equal-height by default (Swiper wrapper
+   uses align-items: stretch). Card height is driven by --image-height. */
+.news-ticker.news-layout--card {
+    --slide-padding-y: 0;
+}
+
+.news-ticker.news-layout--card .swiper-slide {
+    padding: 0;
+    border-inline-start: 0;
+    border-bottom: 0;
+    background: transparent;
+}
+
+.news-ticker .news-row--card {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+    overflow: hidden;
+    border-radius: 8px;
+    margin: 0;
+    background: var(--news-bg-color);
+}
+
+.news-ticker .news-row--card .news-thumb-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0;
+    border: 0;
+    transition: transform 0.4s ease;
+}
+
+.news-ticker .news-row--card:hover .news-thumb-bg {
+    transform: scale(1.04);
+}
+
+.news-ticker .news-row--card .news-card-overlay {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 16px 18px 14px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.35) 60%, rgba(0, 0, 0, 0) 100%);
+    z-index: 1;
+}
+
+.news-ticker .news-row--card .news-card-badge {
+    display: inline-block;
+    background: var(--news-color-1);
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 3px;
+    font-size: 0.7em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+    text-shadow: none;
+}
+
+.news-ticker .news-row--card .news-title {
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.15em;
+    line-height: 1.3;
+    white-space: normal;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.news-ticker .news-row--card .news-description {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.78em;
+    margin-top: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* Card layout uses --image-height directly as card height (no padding around). */
+.news-ticker.news-layout--card .swiper-slide {
+    height: var(--image-height);
+    min-height: var(--image-height);
+}
+
+/* When card layout is used in vertical multi-slide mode, the height calc still
+   gives N rows, which is fine. Override the inline-row stripe styles to keep
+   cards visually clean. */
+.news-ticker.news-layout--card .swiper-slide:hover .news-row--card {
+    filter: brightness(1.05);
+}
+
+/* --- Layout: hero (big slide + thumbnail strip) --------------------- */
+.news-ticker.news-layout--hero {
+    --slide-padding-y: 0;
+    /* Hero adapts to the actual image height instead of being capped to the
+     calc-based slide-height — paired with Swiper autoHeight in the AMD module. */
+    height: auto;
+}
+
+.news-ticker.news-layout--hero .swiper-slide {
+    padding: 0;
+    border-inline-start: 0;
+    border-bottom: 0;
+    height: auto;
+    min-height: 0;
+}
+
+.news-ticker .news-row--hero {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+    background: var(--news-bg-color);
+    overflow: hidden;
+}
+
+.news-ticker .news-row--hero .news-hero-image {
+    flex: 0 0 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+/* Hero image follows Bootstrap's true img-fluid pattern: max-width 100%, no
+   width: 100%. Small images stay at their natural size (never stretched up),
+   large ones scale down to fit the column. When the user sets an explicit
+   image height the --image-height-cap variable is emitted on the container
+   and applied as max-height; otherwise the variable is undefined and
+   max-height resolves to its initial value (none). */
+.news-ticker .news-row--hero .news-hero-image img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: var(--image-height-cap);
+    display: block;
+}
+
+.news-ticker .news-row--hero .news-hero-text {
+    flex: 1;
+    min-width: 0;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+}
+
+.news-ticker .news-row--hero .news-card-badge {
+    display: inline-block;
+    width: fit-content;
+    background: var(--news-color-1);
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 3px;
+    font-size: 0.7em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.news-ticker .news-row--hero .news-title {
+    font-size: 1.5em;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--news-text-color);
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.news-ticker .news-row--hero .news-description {
+    color: var(--news-text-color);
+    opacity: 0.7;
+    font-size: 0.95em;
+    line-height: 1.45;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Thumbnail strip below the hero. Sibling of .news-ticker, controlled by a
+   second Swiper instance and linked via Swiper's thumbs module. */
+.news-thumbs {
+    margin-top: 14px;
+    /* Top padding has to be tall enough to host the active-thumb arrow without
+     getting clipped by Swiper's overflow:hidden on .news-thumbs.swiper. */
+    padding: 24px 8px 4px;
+    background: var(--news-bg-color);
+}
+
+.news-thumbs .swiper-slide {
+    width: 130px;
+    height: 86px;
+    border: 3px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    opacity: 0.65;
+    transition: opacity 0.2s ease, border-color 0.2s ease;
+    position: relative;
+    box-sizing: border-box;
+}
+
+.news-thumbs .swiper-slide:hover {
+    opacity: 0.9;
+}
+
+.news-thumbs .swiper-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 2px; /* image-level rounding so the slide can use overflow:visible */
+}
+
+.news-thumbs .swiper-slide-thumb-active {
+    border-color: var(--news-color-1);
+    opacity: 1;
+    /* Allow the ::before arrow to extend above the slide rectangle. */
+    overflow: visible;
+}
+
+/* ▲ pointer above the active thumb, like the screenshot reference */
+.news-thumbs .swiper-slide-thumb-active::before {
+    content: "";
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 14px solid transparent;
+    border-right: 14px solid transparent;
+    border-bottom: 14px solid var(--news-color-1);
+    z-index: 2;
+}
+
+/* --- Layout: image-only --------------------------------------------- */
+.news-ticker .news-row--image-only {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+}
+
+.news-ticker .news-row--image-only .news-thumb-bg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 0;
+    border: 0;
+}
+
+/* image-only kills the inline padding so the image truly fills the slide */
+.news-ticker.news-layout--image-only .swiper-slide {
+    padding: 0;
+}
+
+/* --- Layout: text-only ---------------------------------------------- */
+.news-ticker .news-row--text-only {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+    padding: 0 4px;
+}
+
+.news-ticker .news-row--text-only .news-text-col {
+    width: 100%;
+}
+
+/* --- Static views: grid, overlay-grid, list, numbered, mosaic ---------- */
+.news-static {
+    --image-height: 160px;
+    color: var(--news-text-color);
+}
+.news-static a {
+    text-decoration: none;
+    color: inherit;
+}
+.news-static-pad {
+    padding: 16px;
+}
+.news-static .news-title {
+    font-weight: 600;
+    line-height: 1.35;
+}
+.news-static .news-description {
+    font-size: .85em;
+    opacity: .7;
+    margin-top: 2px;
+}
+
+.news-card-static {
+    display: block;
+    height: 100%;
+    background: var(--news-bg-color);
+    border: 1px solid color-mix(in srgb, var(--news-color-2) 25%, transparent);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: box-shadow .25s ease, transform .25s ease;
+}
+.news-card-static:hover {
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .12);
+    transform: translateY(-2px);
+}
+.news-static-img {
+    width: 100%;
+    height: var(--image-height);
+    object-fit: cover;
+    display: block;
+}
+.news-static-body {
+    padding: 12px 14px 14px;
+}
+
+.news-card-overlay-static,
+.news-mosaic-tile {
+    position: relative;
+    display: block;
+    height: var(--image-height);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #334155;
+}
+.news-static-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: .85;
+    transition: transform .4s ease;
+}
+.news-card-overlay-static:hover .news-static-bg,
+.news-mosaic-tile:hover .news-static-bg {
+    transform: scale(1.05);
+}
+.news-static-shade {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 12px 14px;
+    color: #fff;
+    background: linear-gradient(to top, rgba(0, 0, 0, .8), transparent 60%);
+}
+.news-static-shade .news-description {
+    opacity: .85;
+}
+
+.news-static-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.news-list-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px;
+    background: var(--news-bg-color);
+    border: 1px solid color-mix(in srgb, var(--news-color-2) 20%, transparent);
+    border-inline-start: 3px solid var(--news-color-1);
+    border-radius: 8px;
+    transition: background .25s ease;
+}
+.news-list-row:hover {
+    background: color-mix(in srgb, var(--news-color-1) 8%, transparent);
+}
+.news-list-thumb {
+    width: calc(var(--image-height) * 1.3);
+    height: var(--image-height);
+    object-fit: cover;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+.news-list-text {
+    min-width: 0;
+    flex: 1;
+}
+
+.news-num-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 8px;
+    border-bottom: 1px solid color-mix(in srgb, var(--news-color-2) 18%, transparent);
+}
+.news-num-row:last-child {
+    border-bottom: 0;
+}
+.news-num {
+    font-weight: 700;
+    font-size: 1.1em;
+    color: var(--news-color-1);
+    min-width: 2.2ch;
+    text-align: center;
+}
+.news-num-text {
+    min-width: 0;
+    flex: 1;
+}
+
+.news-mosaic-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.news-mosaic-big {
+    height: calc(var(--image-height) * 2 + 12px);
+}
+.news-mosaic-side {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: 12px;
+}
+.news-mosaic-side .news-mosaic-tile {
+    height: auto;
+    min-height: var(--image-height);
+}
+.news-mosaic-bottom {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+.news-mosaic-bottom .news-static-img {
+    height: calc(var(--image-height) * .6);
+}
+
+@container news (max-width: 576px) {
+    .news-mosaic-top {
+        grid-template-columns: 1fr;
+    }
+    .news-mosaic-big {
+        height: var(--image-height);
+    }
+    .news-mosaic-bottom {
+        grid-template-columns: 1fr;
+    }
+}
+
+.news-static .news-static-shade .news-title,
+.news-static .news-static-shade .news-description,
+.news-static .news-static-shade .news-time {
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+}
+.news-static .news-title {
+    color: var(--news-text-color);
+}
+
+/* Narrow blocks: give the hero layout's text more room (no mid-word breaks) and keep it readable. */
+@container news (max-width: 576px) {
+    .news-ticker .news-row--hero .news-hero-image {
+        flex: 0 0 38%;
+    }
+    .news-ticker .news-row--hero .news-hero-text {
+        padding: 12px 14px;
+    }
+    .news-ticker .news-row--hero .news-title {
+        font-size: 1rem;
+        overflow-wrap: break-word;
+        word-break: normal;
+        hyphens: none;
+    }
+}
+
+/* --- Static views, set 2: lead list, spotlight, timeline, title + thumb, featured grids, card rows, ticker bar --- */
+.news-lead-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 16px;
+}
+.news-lead-main {
+    display: block;
+    background: var(--news-bg-color);
+    border: 1px solid color-mix(in srgb, var(--news-color-2) 25%, transparent);
+    border-radius: 10px;
+    overflow: hidden;
+}
+.news-lead-title {
+    font-size: 1.15em;
+}
+.news-lead-list {
+    display: flex;
+    flex-direction: column;
+}
+.news-lead-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--news-color-2) 25%, transparent);
+}
+.news-lead-row:last-child {
+    border-bottom: 0;
+}
+.news-lead-thumb {
+    width: 64px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.news-spot {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    min-height: var(--image-height);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #0f172a;
+    color: #fff;
+}
+.news-static .news-spot .news-title,
+.news-static .news-spot .news-description {
+    color: #fff;
+}
+.news-spot-img {
+    position: relative;
+    background: #1e293b;
+    min-height: var(--image-height);
+}
+.news-spot-img img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.news-spot-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    padding: 20px;
+}
+.news-spot-label {
+    font-size: .7em;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #fbbf24;
+}
+.news-spot-title {
+    font-size: 1.3em;
+}
+.news-spot-btn {
+    align-self: flex-start;
+    margin-top: 6px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: var(--news-color-1);
+    color: #fff;
+    font-size: .85em;
+    font-weight: 600;
+}
+
+.news-timeline {
+    border-inline-start: 2px solid color-mix(in srgb, var(--news-color-2) 35%, transparent);
+    margin-inline-start: 22px;
+    padding-inline-start: 22px;
+}
+.news-tl-item {
+    display: block;
+    position: relative;
+    padding: 0 0 14px;
+}
+.news-tl-dot {
+    position: absolute;
+    inset-inline-start: -29px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--news-color-1);
+    box-shadow: 0 0 0 3px var(--news-bg-color);
+}
+
+.news-tt-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0 24px;
+}
+.news-tt-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--news-color-2) 25%, transparent);
+    min-width: 0;
+}
+.news-tt-text {
+    flex: 1;
+    min-width: 0;
+}
+.news-tt-thumb {
+    width: calc(var(--image-height) * 1.3);
+    height: var(--image-height);
+    object-fit: cover;
+    border-radius: 6px;
+    flex-shrink: 0;
+    max-width: 40%;
+}
+
+.news-feat {
+    display: grid;
+    gap: 12px;
+    grid-auto-rows: var(--image-height);
+}
+.news-feat .news-mosaic-tile {
+    height: auto;
+    min-height: 0;
+}
+.news-feat-h {
+    grid-area: h;
+}
+.news-feat-a {
+    grid-area: a;
+}
+.news-feat-b {
+    grid-area: b;
+}
+.news-feat-c {
+    grid-area: c;
+}
+.news-feat--left {
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-areas: "h a c" "h b c";
+}
+.news-feat--right {
+    grid-template-columns: 1fr 1fr 2fr;
+    grid-template-areas: "c a h" "c b h";
+}
+.news-feat--center {
+    grid-template-columns: 1fr 2fr 1fr;
+    grid-template-areas: "a h c" "b h c";
+}
+.news-feat--top {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-areas: "h h h" "a b c";
+}
+.news-feat--bottom {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-areas: "a b c" "h h h";
+}
+.news-feat--eq {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "h a" "b c";
+}
+
+.news-hrow-wrap--card-row {
+    background: #0f172a;
+    border-radius: 10px;
+}
+.news-hrow {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 6px;
+    scrollbar-width: thin;
+}
+.news-hrow-card {
+    position: relative;
+    flex: 0 0 220px;
+    height: var(--image-height);
+    border-radius: 8px;
+    overflow: hidden;
+    scroll-snap-align: start;
+    background: #1e293b;
+}
+.news-hrow--portrait-row .news-hrow-card {
+    flex-basis: 180px;
+}
+.news-hrow-card:hover .news-static-bg {
+    transform: scale(1.05);
+}
+.news-hrow-card .news-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: .9em;
+}
+
+.news-tbar {
+    overflow: hidden;
+    background: var(--news-color-1);
+    border-radius: 8px;
+    white-space: nowrap;
+}
+.news-tbar-move {
+    display: flex;
+    width: max-content;
+    min-width: 200%;
+    padding: 10px 0;
+}
+/* The bar scrolls by hand until motion-controls has provided a pause button. */
+.news-tbar:not(.is-moving) {
+    overflow-x: auto;
+}
+.news-tbar.is-moving .news-tbar-move {
+    animation: news-tbar-scroll 40s linear infinite;
+}
+/* Two identical halves, each at least as wide as the bar, so the -50% loop point is seamless with few items. */
+.news-tbar-group {
+    display: flex;
+    flex: 1 0 50%;
+    justify-content: space-around;
+}
+.news-tbar.is-moving:hover .news-tbar-move,
+.news-tbar.is-paused .news-tbar-move {
+    animation-play-state: paused;
+}
+.news-static .news-tbar .news-tbar-item {
+    color: #fff;
+    padding: 0 28px;
+    position: relative;
+    font-weight: 500;
+}
+.news-tbar-item::after {
+    content: "•";
+    position: absolute;
+    inset-inline-end: -4px;
+    opacity: .6;
+}
+
+@keyframes news-tbar-scroll {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+[dir="rtl"] .news-tbar.is-moving .news-tbar-move {
+    animation-name: news-tbar-scroll-rtl;
+}
+
+@keyframes news-tbar-scroll-rtl {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(50%);
+    }
+}
+
+@container news (max-width: 576px) {
+    .news-lead-grid,
+    .news-tt-grid,
+    .news-spot {
+        grid-template-columns: 1fr;
+    }
+    .news-spot-img {
+        height: var(--image-height);
+    }
+    .news-feat--left,
+    .news-feat--right,
+    .news-feat--center,
+    .news-feat--top,
+    .news-feat--bottom,
+    .news-feat--eq {
+        grid-template-columns: 1fr;
+        grid-template-areas: "h" "a" "b" "c";
+    }
+    .news-hrow-card {
+        flex-basis: 70%;
+    }
+}
+.news-hrow-wrap--card-row .news-hrow {
+    scrollbar-color: #475569 #0f172a;
+}
+/* Static views: titles wrap instead of being cut with an ellipsis. */
+.news-static .news-title {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+}
+
+/* Slider + headlines (Bootstrap carousel; the headline list doubles as the carousel indicators) */
+.news-slhl {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 12px;
+    position: relative;
+}
+.news-slhl .carousel-inner {
+    border-radius: 10px;
+    height: var(--image-height);
+}
+.news-slhl .carousel-item,
+.news-slhl .news-slhl-slide {
+    height: var(--image-height);
+}
+.news-slhl .news-slhl-title {
+    font-size: 1.2em;
+}
+.news-slhl .carousel-indicators.news-slhl-list {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    height: var(--image-height);
+    overflow-y: auto;
+    justify-content: flex-start;
+    list-style: none;
+}
+.news-slhl .carousel-indicators.news-slhl-list [data-bs-target] {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    text-indent: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 10px;
+    text-align: start;
+    opacity: 1;
+    color: var(--news-text-color);
+    background: var(--news-bg-color);
+    border: 1px solid color-mix(in srgb, var(--news-color-2) 25%, transparent);
+    border-inline-start: 3px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+}
+.news-slhl .carousel-indicators.news-slhl-list [data-bs-target]:hover {
+    background: color-mix(in srgb, var(--news-color-1) 8%, transparent);
+}
+.news-slhl .carousel-indicators.news-slhl-list [data-bs-target].active {
+    background: color-mix(in srgb, var(--news-color-1) 12%, var(--news-bg-color));
+    border-inline-start-color: var(--news-color-1);
+}
+.news-slhl-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+@container news (max-width: 576px) {
+    .news-slhl {
+        grid-template-columns: 1fr;
+    }
+    .news-slhl .carousel-indicators.news-slhl-list {
+        height: auto;
+        max-height: 260px;
+    }
+}
+
+/* Pause, play, previous and next buttons for the moving views. */
+.news-controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
+    padding: 6px 10px;
+}
+.news-static-pad > .news-controls {
+    padding: 8px 0 0;
+}
+.news-controls[hidden],
+.news-control[hidden] {
+    display: none;
+}
+.news-control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    color: var(--news-text-color);
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    cursor: pointer;
+}
+.news-control:hover {
+    background: color-mix(in srgb, var(--news-color-1) 12%, transparent);
+}
+.news-control:focus-visible {
+    outline: 3px solid var(--news-color-1);
+    outline-offset: 2px;
+}
+.news-control svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.news-control .news-control-play,
+.news-control.is-paused .news-control-pause {
+    display: none;
+}
+.news-control.is-paused .news-control-play {
+    display: block;
+}
+[dir="rtl"] .news-control--previous svg,
+[dir="rtl"] .news-control--next svg {
+    transform: scaleX(-1);
+}
+
+/* Card grid and overlay grid: columns follow the width of the block. */
+.news-static-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+}
+
+@container news (min-width: 420px) {
+    .news-static-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container news (min-width: 700px) {
+    .news-static-grid {
+        grid-template-columns: repeat(var(--news-columns, 3), minmax(0, 1fr));
+    }
+}
+
+/* Author or category badge in the static views, matching the magazine and hero badges. */
+.news-static .news-card-badge {
+    display: block;
+    align-self: flex-start;
+    width: fit-content;
+    max-width: 100%;
+    margin-bottom: 6px;
+    padding: 3px 10px;
+    overflow: hidden;
+    color: #fff;
+    background: var(--news-color-1);
+    border-radius: 3px;
+    font-size: 0.7em;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.news-ticker .news-row--hero .news-card-badge {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.news-static .news-title {
+    overflow-wrap: anywhere;
+}
+.news-static .news-description {
+    white-space: normal;
+}
+
+/* Text on top of the image: a soft panel in the background colour keeps it readable on a busy image. */
+.news-ticker:is([data-transition="cube"], [data-transition="slide-vertical"]) .news-row--inline .news-text-col {
+    flex: 0 1 auto;
+    width: auto;
+    max-width: calc(100% - 16px);
+    padding: 4px 12px;
+    background: color-mix(in srgb, var(--news-bg-color) 82%, transparent);
+    border-radius: 8px;
+}
+.news-ticker:is([data-transition="cube"], [data-transition="slide-vertical"]) .news-row--inline .news-description {
+    opacity: 0.85;
+}
+
+/* Very narrow blocks: the hero image goes above its text. */
+@container news (max-width: 420px) {
+    .news-ticker .news-row--hero {
+        flex-direction: column;
+    }
+    .news-ticker .news-row--hero .news-hero-image {
+        flex: 0 0 auto;
+    }
+}
+
+/* Effects with a large image beside the text have the height for a wrapped title. */
+.news-ticker:is(
+[data-transition="coverflow"],
+[data-transition="flip"],
+[data-transition="cards"],
+[data-transition="creative"]
+) .news-row--inline :is(.news-title, .news-description) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}

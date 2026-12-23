@@ -1,0 +1,99 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+namespace block_latest_news;
+
+use PHPUnit\Framework\Attributes\CoversClass;
+
+#[CoversClass(courses_helper::class)]
+/**
+ * Tests for the course items.
+ *
+ * @package     block_latest_news
+ * @copyright   2025 Mossaab Mohamed Ali <mosab@mussaab.com>
+ * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers      \block_latest_news\courses_helper
+ */
+final class courses_helper_test extends \advanced_testcase {
+    /**
+     * Titles of the given courses that are shown to the current user.
+     *
+     * @param \stdClass[] $courses
+     * @param int $limit
+     * @return string[]
+     */
+    private function titles(array $courses, int $limit = 12): array {
+        return array_column(courses_helper::get_courses_data($limit, array_column($courses, 'id'), false, false), 'title');
+    }
+
+    /**
+     * Visible courses are shown to everyone who may browse the course list, enrolled or not.
+     */
+    public function test_visible_courses_do_not_need_enrolment(): void {
+        $this->resetAfterTest();
+        $generator = $this->getDataGenerator();
+        $courses = [
+            $generator->create_course(['fullname' => 'B open']),
+            $generator->create_course(['fullname' => 'Hidden', 'visible' => 0]),
+            $generator->create_course(['fullname' => 'A open']),
+        ];
+
+        $this->setUser($generator->create_user());
+        $this->assertSame(['B open', 'A open'], $this->titles($courses));
+        $this->assertSame(['B open'], $this->titles($courses, 1));
+        $this->setUser(null);
+        $this->assertSame(['B open', 'A open'], $this->titles($courses));
+    }
+
+    /**
+     * Without permission to browse the course list only the user's own courses are shown.
+     */
+    public function test_course_list_permission(): void {
+        global $CFG;
+        $this->resetAfterTest();
+        $generator = $this->getDataGenerator();
+        $own = $generator->create_course(['fullname' => 'Own']);
+        $other = $generator->create_course(['fullname' => 'Other']);
+        $student = $generator->create_and_enrol($own, 'student');
+        $context = \context_system::instance();
+        foreach ([$CFG->defaultuserroleid, $CFG->guestroleid] as $roleid) {
+            assign_capability('moodle/category:viewcourselist', CAP_PREVENT, $roleid, $context->id, true);
+        }
+
+        $this->setUser($student);
+        $this->assertSame(['Own'], $this->titles([$own, $other]));
+    }
+
+    /**
+     * Choosing a category includes its subcategories and leaves out hidden courses.
+     */
+    public function test_expand_categories(): void {
+        $this->resetAfterTest();
+        $generator = $this->getDataGenerator();
+        $parent = $generator->create_category();
+        $child = $generator->create_category(['parent' => $parent->id]);
+        $expected = [
+            (int)$generator->create_course(['category' => $parent->id])->id,
+            (int)$generator->create_course(['category' => $child->id])->id,
+        ];
+        $generator->create_course(['category' => $parent->id, 'visible' => 0]);
+        $generator->create_course();
+
+        $this->setUser($generator->create_user());
+        $this->assertEqualsCanonicalizing($expected, courses_helper::expand_categories_to_courses([$parent->id]));
+        $this->assertSame([], courses_helper::expand_categories_to_courses([]));
+    }
+}
