@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_latest_news;
+namespace block_sitastic_news;
 
 /**
  * Logic shared by the announcement, blog post and course item builders.
  *
- * @package     block_latest_news
+ * @package     block_sitastic_news
  * @copyright   2025 Mossaab Mohamed Ali <mosab@mussaab.com>
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -234,6 +234,6 @@ class item_helper {
      */
     public static function fallback_image(): string {
         global $OUTPUT;
-        return $OUTPUT->image_url('default_announcement_image', 'block_latest_news')->out(false);
+        return $OUTPUT->image_url('default_announcement_image', 'block_sitastic_news')->out(false);
     }
 }

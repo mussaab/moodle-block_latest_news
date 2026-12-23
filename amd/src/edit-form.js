@@ -16,7 +16,7 @@
 /**
  * Thumbnail gallery and colour pickers in the block settings.
  *
- * @module      block_latest_news/edit-form
+ * @module      block_sitastic_news/edit-form
  * @copyright   2025 Mossaab Mohamed Ali <mosab@mussaab.com>
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -83,7 +83,7 @@ define([], function() {
      * Prepare the settings form that was just shown.
      */
     function init() {
-        document.querySelectorAll('.block-latest-news-transitions').forEach(function(gallery) {
+        document.querySelectorAll('.block-sitastic-news-transitions').forEach(function(gallery) {
             var select = setting(gallery, 'config_transition');
             var row = select && select.closest('.fitem');
             if (row) {

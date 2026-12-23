@@ -17,29 +17,29 @@
 /**
  * News item block class.
  *
- * @package     block_latest_news
+ * @package     block_sitastic_news
  * @copyright   2025 Mossaab Mohamed Ali <mosab@mussaab.com>
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-use block_latest_news\announcements_helper;
-use block_latest_news\blog_posts_helper;
-use block_latest_news\courses_helper;
-use block_latest_news\static_layouts;
+use block_sitastic_news\announcements_helper;
+use block_sitastic_news\blog_posts_helper;
+use block_sitastic_news\courses_helper;
+use block_sitastic_news\static_layouts;
 
 /**
- * Latest News block.
+ * Sitastic News block.
  *
- * @package     block_latest_news
+ * @package     block_sitastic_news
  * @copyright   2025 Mossaab Mohamed Ali <mosab@mussaab.com>
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class block_latest_news extends block_base {
+class block_sitastic_news extends block_base {
     /**
      * Set the default title.
      */
     public function init() {
-        $this->title = get_string('pluginname', 'block_latest_news');
+        $this->title = get_string('pluginname', 'block_sitastic_news');
     }
 
     /**
@@ -223,15 +223,15 @@ class block_latest_news extends block_base {
 
         if ($contenttype === 'blogposts') {
             $lost = $blogtag === blog_posts_helper::TAG_LOST && $this->page->user_is_editing();
-            $noitemsmessage = get_string($lost ? 'blogtag_lost' : 'noblogposts', 'block_latest_news');
+            $noitemsmessage = get_string($lost ? 'blogtag_lost' : 'noblogposts', 'block_sitastic_news');
         } else if ($contenttype === 'courses') {
-            $noitemsmessage = get_string('nocourses', 'block_latest_news');
+            $noitemsmessage = get_string('nocourses', 'block_sitastic_news');
         } else {
-            $noitemsmessage = get_string('noannouncements', 'block_latest_news');
+            $noitemsmessage = get_string('noannouncements', 'block_sitastic_news');
         }
 
         $contextdata = [
-            'blocktitle' => $blocktitle === '' ? '' : \block_latest_news\item_helper::plain_string(
+            'blocktitle' => $blocktitle === '' ? '' : \block_sitastic_news\item_helper::plain_string(
                 $blocktitle,
                 $this->context ?? context_system::instance()
             ),
@@ -260,13 +260,13 @@ class block_latest_news extends block_base {
             'viewallurl' => $viewall && $announcements ? $allurl : null,
         ];
         $contextdata = static_layouts::extend($contextdata, $transition, (int)($this->config->columns ?? 3));
-        $this->content->text = $OUTPUT->render_from_template('block_latest_news/vertical_news_ticker', $contextdata);
+        $this->content->text = $OUTPUT->render_from_template('block_sitastic_news/vertical_news_ticker', $contextdata);
 
         $links = $this->stylesheet('css/style.css');
         if (!$contextdata['is_static'] && !$contextdata['noitems']) {
             $links .= $this->stylesheet('css/swiper-bundle.min.css');
             $this->page->requires->js($this->asset_url('js/swiper-bundle.min.js'), !$this->page->headerprinted);
-            $this->page->requires->js_call_amd('block_latest_news/swiper-init-ticker1', 'init');
+            $this->page->requires->js_call_amd('block_sitastic_news/swiper-init-ticker1', 'init');
         }
         $this->content->text = $links . $this->content->text;
 
@@ -281,8 +281,8 @@ class block_latest_news extends block_base {
      */
     private function asset_url(string $path): moodle_url {
         global $CFG;
-        $mtime = filemtime($CFG->dirroot . '/blocks/latest_news/' . $path);
-        return new moodle_url('/blocks/latest_news/' . $path, ['v' => (int)$mtime]);
+        $mtime = filemtime($CFG->dirroot . '/blocks/sitastic_news/' . $path);
+        return new moodle_url('/blocks/sitastic_news/' . $path, ['v' => (int)$mtime]);
     }
 
     /**
@@ -307,7 +307,7 @@ class block_latest_news extends block_base {
         $title = trim((string)($this->config->title ?? ''));
         $this->title = $title !== ''
             ? format_string($title, true, ['context' => $this->context])
-            : get_string('pluginname', 'block_latest_news');
+            : get_string('defaulttitle', 'block_sitastic_news');
     }
 
     /**

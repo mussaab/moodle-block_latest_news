@@ -14,21 +14,21 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_latest_news;
+namespace block_sitastic_news;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-#[CoversClass(\block_latest_news::class)]
+#[CoversClass(\block_sitastic_news::class)]
 /**
  * Tests for the block output.
  *
- * @package     block_latest_news
+ * @package     block_sitastic_news
  * @copyright   2025 Mossaab Mohamed Ali <mosab@mussaab.com>
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers      \block_latest_news
+ * @covers      \block_sitastic_news
  */
-final class block_latest_news_test extends \advanced_testcase {
+final class block_sitastic_news_test extends \advanced_testcase {
     /**
      * Render the block on a course page.
      *
@@ -54,7 +54,7 @@ final class block_latest_news_test extends \advanced_testcase {
         $page->set_pagelayout('course');
         $page->set_url('/course/view.php', ['id' => $course->id]);
         $page->blocks->add_region('side-pre');
-        $page->blocks->add_block('latest_news', 'side-pre', 0, false);
+        $page->blocks->add_block('sitastic_news', 'side-pre', 0, false);
         $page->blocks->load_blocks();
         $block = $page->blocks->get_blocks_for_region('side-pre')[0];
         $block->config = (object)$config;
@@ -78,7 +78,7 @@ final class block_latest_news_test extends \advanced_testcase {
         $this->assertStringNotContainsString('data-bs-ride', $html);
         $this->assertStringNotContainsString('<b>item</b>', $html);
         if ($moves) {
-            $this->assertStringContainsString(get_string('pausemotion', 'block_latest_news'), $html);
+            $this->assertStringContainsString(get_string('pausemotion', 'block_sitastic_news'), $html);
         }
     }
 
@@ -119,11 +119,11 @@ final class block_latest_news_test extends \advanced_testcase {
         global $DB;
         $this->resetAfterTest();
         $this->setAdminUser();
-        $record = $this->getDataGenerator()->create_block('latest_news');
+        $record = $this->getDataGenerator()->create_block('sitastic_news');
         $save = function (array $data) use ($DB, $record): \stdClass {
-            $block = block_instance('latest_news', $DB->get_record('block_instances', ['id' => $record->id]));
+            $block = block_instance('sitastic_news', $DB->get_record('block_instances', ['id' => $record->id]));
             $block->instance_config_save((object)$data);
-            return block_instance('latest_news', $DB->get_record('block_instances', ['id' => $record->id]))->config;
+            return block_instance('sitastic_news', $DB->get_record('block_instances', ['id' => $record->id]))->config;
         };
         $save(['content_type' => 'courses', 'courses_mode' => 'course', 'courses' => [4, 5], 'categories' => []]);
 
@@ -176,6 +176,6 @@ final class block_latest_news_test extends \advanced_testcase {
         $this->assertStringContainsString('A blog post', $this->render($config + ['blog_tag' => ''], get_site()));
         $html = $this->render($config + ['blog_tag' => blog_posts_helper::TAG_LOST], get_site());
         $this->assertStringNotContainsString('A blog post', $html);
-        $this->assertStringContainsString(get_string('noblogposts', 'block_latest_news'), $html);
+        $this->assertStringContainsString(get_string('noblogposts', 'block_sitastic_news'), $html);
     }
 }

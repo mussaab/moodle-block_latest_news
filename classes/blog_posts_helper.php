@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_latest_news;
+namespace block_sitastic_news;
 
 use stdClass;
 use moodle_url;
@@ -22,14 +22,14 @@ use context_system;
 use blog_listing;
 
 /**
- * Fetches recent blog entries shaped for the latest_news mustache template.
+ * Fetches recent blog entries shaped for the sitastic_news mustache template.
  *
  * Uses Moodle core's blog_listing (the same engine block_blog_recent uses),
  * so capability checks and publish-state rules stay consistent with the rest
  * of the platform. Optional tag filtering matches Moodle's blog filter['tag']
  * mechanism: when a tag id is provided only entries tagged with it are returned.
  *
- * @package     block_latest_news
+ * @package     block_sitastic_news
  * @copyright   2025 Mossaab Mohamed Ali <mosab@mussaab.com>
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

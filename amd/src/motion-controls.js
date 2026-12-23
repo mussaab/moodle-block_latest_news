@@ -19,7 +19,7 @@
  * Nothing moves until this module has provided a way to stop it, and nothing starts by itself
  * for people who ask their device for reduced motion.
  *
- * @module      block_latest_news/motion-controls
+ * @module      block_sitastic_news/motion-controls
  * @copyright   2025 Mossaab Mohamed Ali <mosab@mussaab.com>
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
