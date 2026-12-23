@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_latest_news;
+namespace block_sitastic_news;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -22,10 +22,10 @@ use PHPUnit\Framework\Attributes\CoversClass;
 /**
  * Tests for the blog post items.
  *
- * @package     block_latest_news
+ * @package     block_sitastic_news
  * @copyright   2025 Mossaab Mohamed Ali <mosab@mussaab.com>
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers      \block_latest_news\blog_posts_helper
+ * @covers      \block_sitastic_news\blog_posts_helper
  */
 final class blog_posts_helper_test extends \advanced_testcase {
     /**

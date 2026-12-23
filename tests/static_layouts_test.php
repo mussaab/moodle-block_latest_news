@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_latest_news;
+namespace block_sitastic_news;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -22,10 +22,10 @@ use PHPUnit\Framework\Attributes\CoversClass;
 /**
  * Tests for the static layouts.
  *
- * @package     block_latest_news
+ * @package     block_sitastic_news
  * @copyright   2025 Mossaab Mohamed Ali <mosab@mussaab.com>
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers      \block_latest_news\static_layouts
+ * @covers      \block_sitastic_news\static_layouts
  */
 final class static_layouts_test extends \advanced_testcase {
     /**
@@ -36,7 +36,7 @@ final class static_layouts_test extends \advanced_testcase {
         foreach (static_layouts::TRANSITIONS as $layout) {
             $this->assertArrayHasKey($layout, static_layouts::DEFAULT_COUNTS);
             $this->assertArrayHasKey($layout, static_layouts::DEFAULT_HEIGHTS);
-            $this->assertFileExists($CFG->dirroot . "/blocks/latest_news/pix/transitions/$layout.svg");
+            $this->assertFileExists($CFG->dirroot . "/blocks/sitastic_news/pix/transitions/$layout.svg");
             $context = static_layouts::extend(['items' => [(object)['title' => 'One']]], $layout);
             $this->assertTrue($context['is_static']);
             $this->assertSame('01', $context['items'][0]->number);

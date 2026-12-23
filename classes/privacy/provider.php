@@ -15,17 +15,17 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Privacy Subsystem implementation for block_latest_news.
+ * Privacy Subsystem implementation for block_sitastic_news.
  *
- * @package    block_latest_news
+ * @package    block_sitastic_news
  * @copyright  2018 Zig Tan <zig@moodle.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace block_latest_news\privacy;
+namespace block_sitastic_news\privacy;
 
 /**
- * Privacy Subsystem for block_latest_news implementing null_provider.
+ * Privacy Subsystem for block_sitastic_news implementing null_provider.
  *
  * @copyright  2018 Zig Tan <zig@moodle.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later

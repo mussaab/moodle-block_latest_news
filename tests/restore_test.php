@@ -14,18 +14,18 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_latest_news;
+namespace block_sitastic_news;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(\restore_latest_news_block_task::class)]
+#[CoversClass(\restore_sitastic_news_block_task::class)]
 /**
  * Tests for backup and restore.
  *
- * @package     block_latest_news
+ * @package     block_sitastic_news
  * @copyright   2025 Mossaab Mohamed Ali <mosab@mussaab.com>
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers      \restore_latest_news_block_task
+ * @covers      \restore_sitastic_news_block_task
  */
 final class restore_test extends \advanced_testcase {
     /**
@@ -49,7 +49,7 @@ final class restore_test extends \advanced_testcase {
             'categories' => [$course->category],
             'blog_tag' => 7,
         ];
-        $block = $generator->create_block('latest_news', [
+        $block = $generator->create_block('sitastic_news', [
             'parentcontextid' => \context_course::instance($course->id)->id,
             'configdata' => base64_encode(serialize($config)),
         ]);
@@ -83,7 +83,7 @@ final class restore_test extends \advanced_testcase {
         $restore->destroy();
 
         $restored = $DB->get_record('block_instances', [
-            'blockname' => 'latest_news',
+            'blockname' => 'sitastic_news',
             'parentcontextid' => \context_course::instance($newcourseid)->id,
         ], '*', MUST_EXIST);
         $this->assertNotEquals($block->id, $restored->id);

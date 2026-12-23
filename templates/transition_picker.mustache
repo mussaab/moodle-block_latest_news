@@ -15,7 +15,7 @@
     along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 }}
 {{!
-    @template block_latest_news/transition_picker
+    @template block_sitastic_news/transition_picker
 
     Thumbnails for choosing a transition in the block settings.
 
@@ -30,9 +30,9 @@
         ]
     }
 }}
-<div class="block-latest-news-transitions" role="group" aria-label="{{#str}}transition, block_latest_news{{/str}}">
+<div class="block-sitastic-news-transitions" role="group" aria-label="{{#str}}transition, block_sitastic_news{{/str}}">
     {{#choices}}
-    <button type="button" class="block-latest-news-transition{{#selected}} is-selected{{/selected}}" data-transition-choice="{{value}}" aria-pressed="{{#selected}}true{{/selected}}{{^selected}}false{{/selected}}">
+    <button type="button" class="block-sitastic-news-transition{{#selected}} is-selected{{/selected}}" data-transition-choice="{{value}}" aria-pressed="{{#selected}}true{{/selected}}{{^selected}}false{{/selected}}">
         <img src="{{preview}}" alt="" loading="lazy">
         <span>{{label}}</span>
     </button>

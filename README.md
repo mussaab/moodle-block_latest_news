@@ -1,4 +1,4 @@
-# Latest News #
+# Sitastic News #
 
 A Moodle block that shows the latest course announcements, blog posts or a selection of courses.
 
@@ -25,9 +25,9 @@ Moodle 5.0 or later.
 
 ## Using the block ##
 
-See the [illustrated user guide](https://github.com/mussaab/moodle-block_latest_news/wiki). In short:
+See the [illustrated user guide](https://github.com/mussaab/moodle-block_sitastic_news/wiki). In short:
 
-1. Turn editing on, open the block drawer and add **Latest News**.
+1. Turn editing on, open the block drawer and add **Sitastic News**.
 2. Open **Configure Latest News block** from the block's menu.
 3. Choose a transition and what to show, then save.
 
@@ -45,9 +45,9 @@ Items without an image use a placeholder. Only images that were uploaded to Mood
 
 The plugin can be also installed by putting the contents of this directory to
 
-    {your/moodle/dirroot}/blocks/latest_news
+    {your/moodle/dirroot}/blocks/sitastic_news
 
-From Moodle 5.1 on, that is `public/blocks/latest_news` in the Moodle directory.
+From Moodle 5.1 on, that is `public/blocks/sitastic_news` in the Moodle directory.
 
 Afterwards, log in to your Moodle site as an admin and go to _Site administration >
 Notifications_ to complete the installation.
@@ -60,8 +60,8 @@ to complete the installation from the command line.
 
 ## Tests ##
 
-    $ vendor/bin/phpunit --testsuite block_latest_news_testsuite
-    $ php admin/tool/behat/cli/run.php --tags=@block_latest_news
+    $ vendor/bin/phpunit --testsuite block_sitastic_news_testsuite
+    $ php admin/tool/behat/cli/run.php --tags=@block_sitastic_news
 
 GitHub Actions runs these and the Moodle code checks on every push, see `.github/workflows/moodle-ci.yml`.
 
