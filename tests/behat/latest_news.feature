@@ -96,9 +96,9 @@ Feature: Latest News block
     And I expand all fieldsets
     And I press "Thumbnail list (static)"
     And I click on "Courses" "radio"
-    And I set the field "Courses" in the "#fitem_id_config_courses" "css_element" to "Course 1"
+    And I set the field "Courses" in the "Courses" "form_row" to "Course 1"
     And I press "Save changes"
     Then I should see "Course 1" in the "Latest News" "block"
     And I configure the "Latest News" block
     And I expand all fieldsets
-    And I should see "Course 1" in the "#id_configcontentheader" "css_element"
+    And I should see "Course 1" in the "Courses" "form_row"
