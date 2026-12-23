@@ -120,4 +120,42 @@ final class courses_helper_test extends \advanced_testcase {
         $this->assertStringContainsString('categoryid=' . $category->id, courses_helper::get_all_url([(int)$category->id]));
         $this->assertStringEndsWith('/course/index.php', courses_helper::get_all_url([1, 2]));
     }
+
+    /**
+     * Courses are read in batches, in order and skipping hidden ones, until there are enough.
+     */
+    public function test_many_courses(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setUser($this->getDataGenerator()->create_user());
+        set_config('forcelogin', 0);
+        $category = $this->getDataGenerator()->create_category();
+        $ids = [];
+        for ($i = 0; $i < 60; $i++) {
+            $ids[] = $DB->insert_record('course', (object)[
+                'category' => $category->id,
+                'fullname' => "Course $i",
+                'shortname' => "c$i",
+                'visible' => (int)($i >= 55),
+                'sortorder' => 1000 + $i,
+                'summary' => '',
+            ]);
+        }
+        $items = courses_helper::get_courses_data(3, $ids, false, false);
+        $this->assertSame(['Course 55', 'Course 56', 'Course 57'], array_column($items, 'title'));
+    }
+
+    /**
+     * The picker keeps selected courses the user may not see, without their name.
+     */
+    public function test_hidden_selected_courses(): void {
+        $this->resetAfterTest();
+        $visible = $this->getDataGenerator()->create_course();
+        $hidden = $this->getDataGenerator()->create_course(['visible' => 0, 'fullname' => 'Secret']);
+        $this->setUser($this->getDataGenerator()->create_user());
+        $options = courses_helper::get_hidden_selected_courses([(int)$visible->id, (int)$hidden->id]);
+        $this->assertSame([(int)$hidden->id], array_keys($options));
+        $this->assertStringNotContainsString('Secret', reset($options));
+        $this->assertSame([], courses_helper::get_hidden_selected_courses([]));
+    }
 }

@@ -76,4 +76,34 @@ final class blog_posts_helper_test extends \advanced_testcase {
         set_config('enableblogs', 0);
         $this->assertSame([], $this->titles());
     }
+
+    /**
+     * The block shows no entry that the blog page would refuse to open.
+     */
+    public function test_blog_permissions(): void {
+        global $DB;
+        $this->resetAfterTest();
+        set_config('enableblogs', 1);
+        set_config('bloglevel', BLOG_SITE_LEVEL);
+        $generator = $this->getDataGenerator();
+        $system = \context_system::instance();
+        $author = $generator->create_user();
+        $this->setUser($author);
+        $this->create_entry($author->id, 'Site', 'site');
+        for ($i = 0; $i < 30; $i++) {
+            $this->create_entry($author->id, 'Draft', 'draft');
+        }
+        $DB->set_field('post', 'created', time() - DAYSECS, ['subject' => 'Site']);
+
+        // This permission makes the core listing return drafts too. The published entry is behind all of them.
+        $reader = $generator->create_user();
+        $role = $generator->create_role();
+        assign_capability('moodle/user:readuserblogs', CAP_ALLOW, $role, $system);
+        role_assign($role, $reader->id, $system);
+        $this->setUser($reader);
+        $this->assertSame(['Site'], $this->titles());
+
+        assign_capability('moodle/blog:view', CAP_PROHIBIT, $role, $system);
+        $this->assertSame([], $this->titles());
+    }
 }

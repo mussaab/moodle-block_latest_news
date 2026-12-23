@@ -1,5 +1,30 @@
 # Changes
 
+## 1.1.1 (2026122304)
+
+Privacy and permissions:
+
+* Showing the block no longer creates an announcements forum in courses that have none.
+* Images are only used if they were uploaded to Moodle. Some addresses could make the browser contact another server.
+* Blog posts that the blog page would not open for a person, such as drafts of others, are not shown in the block either.
+* After restoring a course on another site, a block that was limited to one blog tag shows no posts until a tag is chosen,
+  instead of all posts.
+
+Moving news:
+
+* Tickers have previous and next buttons, and a paused headline bar can be scrolled, so every item can be reached.
+* News can be scrolled when scripts are not available.
+* A paused ticker always starts again.
+* The icon in the header stops moving after a few seconds.
+
+Other fixes:
+
+* Summaries that contain "<" or ">" are shortened correctly.
+* The settings form and category blocks are fast on sites with thousands of courses.
+* Editing an old announcement no longer marks it as "New".
+* The help tells which views show fewer items than the chosen number.
+* The licence of Swiper is included.
+
 ## 1.1.0 (2026122303)
 
 Works with Moodle 5.0 or later. Tested on 5.0, 5.1, 5.2 and 5.3.

@@ -17,7 +17,7 @@ A Moodle block that shows the latest course announcements, blog posts or a selec
   device for reduced motion.
 * **Respects permissions**: people only see announcements, posts and courses they are allowed to see.
 
-The block stores no personal data and contacts no other servers.
+The block stores no personal data and does not load images or scripts from other servers.
 
 ## Requirements ##
 
@@ -31,7 +31,7 @@ See the [illustrated user guide](https://github.com/mussaab/moodle-block_latest_
 2. Open **Configure Latest News block** from the block's menu.
 3. Choose a transition and what to show, then save.
 
-Items without an image use a placeholder. Images that are hosted on other servers are not used.
+Items without an image use a placeholder. Only images that were uploaded to Moodle are used.
 
 ## Installing via uploaded ZIP file ##
 
@@ -46,6 +46,8 @@ Items without an image use a placeholder. Images that are hosted on other server
 The plugin can be also installed by putting the contents of this directory to
 
     {your/moodle/dirroot}/blocks/latest_news
+
+From Moodle 5.1 on, that is `public/blocks/latest_news` in the Moodle directory.
 
 Afterwards, log in to your Moodle site as an admin and go to _Site administration >
 Notifications_ to complete the installation.

@@ -204,4 +204,39 @@ final class announcements_helper_test extends \advanced_testcase {
         $url = announcements_helper::get_all_url($this->course);
         $this->assertSame((new \moodle_url('/mod/forum/view.php', ['f' => $this->forum->id]))->out(false), $url);
     }
+
+    /**
+     * Showing the block never creates an announcements forum.
+     */
+    public function test_missing_forum_is_not_created(): void {
+        global $DB;
+        foreach ([0, 5] as $newsitems) {
+            $course = $this->getDataGenerator()->create_course(['newsitems' => $newsitems]);
+            foreach ($DB->get_records('forum', ['course' => $course->id]) as $forum) {
+                course_delete_module(get_coursemodule_from_instance('forum', $forum->id)->id);
+            }
+            $course = get_course($course->id);
+            $this->assertSame([], announcements_helper::get_announcements_data(3, $course, false, false));
+            $this->assertNull(announcements_helper::get_all_url($course));
+            $this->assertSame(0, $DB->count_records('forum', ['course' => $course->id]));
+            $this->assertSame(0, $DB->count_records('course_modules', ['course' => $course->id]));
+        }
+    }
+
+    /**
+     * An old announcement that was edited is not new, one that became visible today is.
+     */
+    public function test_new_means_published(): void {
+        global $DB;
+        set_config('forum_enabletimedposts', 1);
+        $edited = $this->create_discussion(['name' => 'Edited']);
+        $timed = $this->create_discussion(['name' => 'Timed']);
+        $old = time() - 90 * DAYSECS;
+        $DB->execute('UPDATE {forum_posts} SET created = ?', [$old]);
+        $DB->set_field('forum_discussions', 'timestart', time() - HOURSECS, ['id' => $timed->id]);
+        $items = announcements_helper::get_announcements_data(5, $this->course, true, false, ['newdays' => 7]);
+        $new = array_column($items, 'isnew', 'title');
+        $this->assertFalse($new['Edited']);
+        $this->assertTrue($new['Timed']);
+    }
 }
