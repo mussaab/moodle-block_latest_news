@@ -1461,3 +1461,71 @@
     white-space: normal;
     overflow-wrap: anywhere;
 }
+
+/* Magazine details: labels, summary and the link to everything. */
+.news-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 4px;
+}
+
+.news-badge {
+    max-width: 100%;
+    padding: 2px 8px;
+    overflow: hidden;
+    color: #fff;
+    background: #334155;
+    border-radius: 999px;
+    font-size: 0.7em;
+    font-weight: 600;
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.news-badge--new {
+    background: #b42318;
+}
+
+.news-badge--pinned {
+    background: #92400e;
+}
+
+.news-summary {
+    display: -webkit-box;
+    margin-top: 4px;
+    overflow: hidden;
+    color: var(--news-text-color);
+    font-size: 0.88em;
+    line-height: 1.45;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+}
+
+/* On an image there is less room, and the text is always white. */
+.news-static-shade .news-summary,
+.news-card-overlay .news-summary,
+.news-overlay .news-summary,
+.news-spot .news-summary {
+    color: #fff;
+    -webkit-line-clamp: 2;
+}
+
+/* The small tiles of the hero layouts have no room for a summary. */
+.news-feat:not(.news-feat--eq) > :not(.news-feat-h) .news-summary {
+    display: none;
+}
+
+.news-viewall {
+    padding: 8px 16px 12px;
+    text-align: end;
+}
+
+.news-viewall a {
+    color: var(--news-color-1);
+    font-size: 0.9em;
+    font-weight: 600;
+}

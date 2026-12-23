@@ -8,6 +8,8 @@ A Moodle block that shows the latest course announcements, blog posts or a selec
   from a gallery of previews.
 * **Three sources**: announcements of the course, blog posts (optionally with one tag), or courses chosen one by one
   or by category.
+* **Magazine details**: optional summaries, topic, "New" and "Pinned" labels, pinned announcements first, and a link
+  to all items.
 * **Per-block settings**: number of items, columns, colours, font size, image size, dates and authors.
 * **Fits anywhere**: each view adapts to the width of the block, from a sidebar to the full page, in left-to-right and
   right-to-left languages.
@@ -19,9 +21,11 @@ The block stores no personal data and contacts no other servers.
 
 ## Requirements ##
 
-Moodle 5.0 or 5.1.
+Moodle 5.0 or later.
 
 ## Using the block ##
+
+See the [illustrated user guide](https://github.com/mussaab/moodle-block_latest_news/wiki). In short:
 
 1. Turn editing on, open the block drawer and add **Latest News**.
 2. Open **Configure Latest News block** from the block's menu.
