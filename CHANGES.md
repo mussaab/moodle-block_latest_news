@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 1.1.0 (2026122303)
 
 Works with Moodle 5.0 or later. Tested on 5.0, 5.1, 5.2 and 5.3.
 
