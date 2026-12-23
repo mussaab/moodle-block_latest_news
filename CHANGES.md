@@ -1,14 +1,17 @@
 # Changes
 
-## 2.0.0 (2026122305)
+## 1.0 (2026122305)
 
-The plugin is now called Sitastic News, and its component name is `block_sitastic_news` (before: `block_latest_news`).
+First version under the name Sitastic News. The plugin was called Latest News before, and its component
+name is now `block_sitastic_news` (before: `block_latest_news`).
 
-* Moodle treats it as a new plugin: versions 1.x are not updated automatically. Install it, add the block again where it is
-  needed, then uninstall `block_latest_news`.
+* Moodle treats it as a new plugin: Latest News is not updated automatically. Install Sitastic News, add the block again
+  where it is needed, then uninstall `block_latest_news`.
 * The heading above the news is still "Latest News" unless another title is set.
 * The Sitastic filter and the Sitastic Builder need their versions of 23 December 2026 or later. The placeholder in content is
   still `[[latest_news ...]]`.
+
+# Earlier versions, named Latest News
 
 ## 1.1.1 (2026122304)
 
