@@ -28,5 +28,5 @@ $plugin->component = 'block_latest_news';
 $plugin->release = '1.0.0';
 $plugin->version = 2026122302;
 $plugin->requires = 2025041400; // Moodle 5.0: the templates use Bootstrap 5.
-$plugin->supported = [500, 501];
+$plugin->supported = [500, 503];
 $plugin->maturity = MATURITY_STABLE;

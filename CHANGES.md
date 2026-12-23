@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Works with Moodle 5.0 or later. Tested on 5.0, 5.1, 5.2 and 5.3.
+
 New options, all off by default:
 
 * Summary: the start of the text under each title.
